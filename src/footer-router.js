@@ -1,4 +1,5 @@
 import app from "./router.js";
+import gameAssets from "./faithwords-assets.js";
 import { privacyHtml } from "./privacy.js";
 import { footerStyles, sharedFooter } from "./shared-footer.js";
 import { readableType } from "./readable-type.js";
@@ -30,35 +31,24 @@ async function serveSling(request, url) {
     return Response.redirect(new URL("/sling/" + url.search, url.origin).href, 308);
   }
   const file = url.pathname.slice("/sling/".length) || "index.html";
-  // Only public, flat game assets are proxied. No caller-controlled host, credentials or arbitrary upstream paths.
+  // Only public, flat game assets are served. No caller-controlled host, credentials or arbitrary upstream paths.
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:js|css|webmanifest|svg|png|jpe?g|webp|ico|html)$/.test(file) ||
       (file.endsWith(".html") && file !== "index.html")) {
     return new Response("Not Found", {status:404});
   }
-  const upstream = new URL("https://britbrae08.github.io/sling/" + file);
-  upstream.search = url.search;
-  try {
-    const response = await fetch(upstream.href, {
-      method: request.method,
-      redirect: "error",
-      headers: {"Accept": "*/*"},
-      cf: {cacheTtl: 0},
-    });
-    if (!response.ok) {
-      return new Response("Game asset unavailable", {status:response.status === 404 ? 404 : 502,headers:{"Cache-Control":"no-store"}});
-    }
-    const headers = new Headers({
-      "Content-Type": gameTypes[file.split(".").pop()],
-      "Cache-Control": "no-cache",
-      "X-Content-Type-Options": "nosniff",
-      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-    });
-    if (file === "service-worker.js") headers.set("Service-Worker-Allowed", "/sling/");
-    return new Response(request.method === "HEAD" ? null : response.body, {status:200,headers});
-  } catch {
-    return new Response("Game temporarily unavailable", {status:502,headers:{"Cache-Control":"no-store"}});
-  }
+  const asset = gameAssets.get(file);
+  if (!asset) return new Response("Not Found", {status:404,headers:{"Cache-Control":"no-store"}});
+  const headers = new Headers({
+    "Content-Type": gameTypes[file.split(".").pop()],
+    "Cache-Control": "no-cache",
+    "X-Content-Type-Options": "nosniff",
+    "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+  });
+  if (file === "service-worker.js") headers.set("Service-Worker-Allowed", "/sling/");
+  const body = request.method === "HEAD" ? null : asset.binary
+    ? Uint8Array.from(atob(asset.body), ch => ch.charCodeAt(0)) : asset.body;
+  return new Response(body, {status:200,headers});
 }
 
 const normalizePath = (pathname) => {
