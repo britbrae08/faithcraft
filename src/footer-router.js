@@ -8,8 +8,58 @@ import { withStickyNavigation } from "./sticky-navigation.js";
 
 const bookingUrl = "https://faithcraft.agency/aiadvantage#calendar";
 
-const isSlingPath = (pathname) =>
-  pathname === "/sling" || pathname === "/sling/" || pathname === "/sling/index.html";
+// Serve FaithWords as a first-party PWA, not a cross-origin game iframe.
+const isSlingPath = pathname => pathname === "/sling" || pathname.startsWith("/sling/");
+const gameTypes = {
+  html: "text/html; charset=UTF-8",
+  js: "application/javascript; charset=UTF-8",
+  css: "text/css; charset=UTF-8",
+  webmanifest: "application/manifest+json; charset=UTF-8",
+  svg: "image/svg+xml",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  ico: "image/x-icon",
+};
+async function serveSling(request, url) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", {status:405,headers:{Allow:"GET, HEAD"}});
+  }
+  if (url.pathname === "/sling" || url.pathname === "/sling/index.html") {
+    return Response.redirect(new URL("/sling/" + url.search, url.origin).href, 308);
+  }
+  const file = url.pathname.slice("/sling/".length) || "index.html";
+  // Only public, flat game assets are proxied. No caller-controlled host, credentials or arbitrary upstream paths.
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:js|css|webmanifest|svg|png|jpe?g|webp|ico|html)$/.test(file) ||
+      (file.endsWith(".html") && file !== "index.html")) {
+    return new Response("Not Found", {status:404});
+  }
+  const upstream = new URL("https://britbrae08.github.io/sling/" + file);
+  upstream.search = url.search;
+  try {
+    const response = await fetch(upstream.href, {
+      method: request.method,
+      redirect: "error",
+      headers: {"Accept": "*/*"},
+      cf: {cacheTtl: 0},
+    });
+    if (!response.ok) {
+      return new Response("Game asset unavailable", {status:response.status === 404 ? 404 : 502,headers:{"Cache-Control":"no-store"}});
+    }
+    const headers = new Headers({
+      "Content-Type": gameTypes[file.split(".").pop()],
+      "Cache-Control": "no-cache",
+      "X-Content-Type-Options": "nosniff",
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+    });
+    if (file === "service-worker.js") headers.set("Service-Worker-Allowed", "/sling/");
+    return new Response(request.method === "HEAD" ? null : response.body, {status:200,headers});
+  } catch {
+    return new Response("Game temporarily unavailable", {status:502,headers:{"Cache-Control":"no-store"}});
+  }
+}
 
 const normalizePath = (pathname) => {
   let value = pathname.replace(/\/index\.html$/i, "").replace(/\/+$/, "");
@@ -345,13 +395,7 @@ export default {
       const page = privacyHtml.replace('</head>', footerStyles + readableType + pageColorStyles(path) + '</head>').replace('</body>', sharedFooter() + '</body>');
       return new HTMLRewriter().on('a[href]', { element: colorPageLink }).transform(withStickyNavigation(new Response(request.method === "HEAD" ? null : page, { headers: { "Content-Type": "text/html; charset=UTF-8", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } })));
     }
-    if (isSlingPath(url.pathname)) {
-      const game = await app.fetch(request, env, ctx);
-      const headers = new Headers(game.headers);
-      // Google OAuth popups must retain communication with the embedded game.
-      headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-      return new Response(game.body, { status: game.status, headers });
-    }
+    if (isSlingPath(url.pathname)) return serveSling(request, url);
 
     const service = services[path];
     const response = service
