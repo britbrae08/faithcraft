@@ -232,3 +232,5 @@ await writeFile("src/worker.js", worker);
 console.log(`Built src/worker.js with ${loaded.length} routes.`);
 // Keep the first-party game available even when GitHub Pages is unavailable.
 await import('./bundle-faithwords.mjs');
+
+// FaithWords release v47: persistent center-wheel feedback (8112edbcd6f34d20b20d4a1e97daf201072407cd).
