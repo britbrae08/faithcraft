@@ -280,3 +280,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v69: viewport-fitting completion popup, persistent footer and high contrast hint balance (0ae86e1b78ec9665b6b8588173b93f99e1ab85fe).
 
 // FaithWords v70: left-aligned title and rank with centered install control (9c8516447891f393380f67f7b6f87ce9ad1f8293).
+
+// FaithWords v71: retain daily, mini and challenge board discoveries and hints (c75baa25086589b6658e494b0c4883e728697ee2).
