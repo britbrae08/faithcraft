@@ -278,3 +278,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v68: Sunday weeks, hint price swap, day/night skins, streamlined menu and FFB link (13ee74cd4836ae7e11d94c2efbe9076117004b0f).
 
 // FaithWords v69: viewport-fitting completion popup, persistent footer and high contrast hint balance (0ae86e1b78ec9665b6b8588173b93f99e1ab85fe).
+
+// FaithWords v70: left-aligned title and rank with centered install control (9c8516447891f393380f67f7b6f87ce9ad1f8293).
