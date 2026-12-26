@@ -268,3 +268,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v63: completed boards stay filled, explicit clear preserves progression (75cac74f135c172be2b1cc401aa1d53acdc3e402).
 
 // FaithWords v64: nighttime backgrounds, high contrast words and scrambled Word Rush (98d83ebd676b2fd33defdd37a94520d8e3abed95).
+
+// FaithWords v65: escalating five-to-nine-letter harp and screen fanfares (c0a46c7104010ca2577a5c3d3d0bfc612085d27c).
