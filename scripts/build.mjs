@@ -282,3 +282,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v70: left-aligned title and rank with centered install control (9c8516447891f393380f67f7b6f87ce9ad1f8293).
 
 // FaithWords v71: retain daily, mini and challenge board discoveries and hints (c75baa25086589b6658e494b0c4883e728697ee2).
+
+// FaithWords v72: two-finger crossword pinch zoom and continuous one-finger panning (4cb5ad7d4f90fc8eab9341480805422e2141607e).
