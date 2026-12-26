@@ -246,3 +246,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v52: double animation durations (f05378c1593a14b45e51d7bd194cdb92e64b43c7).
 
 // FaithWords v53: persistent first-party cloud saves and automatic sessions (50e4f3c7dc405ce515f429499a5a9902204d6f82).
+
+// FaithWords v54: repair completed-by-hints crosswords including Level 78 (e5284e3e431a036d25133fdbfbe0884df4e9bb70).
