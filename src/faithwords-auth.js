@@ -1,4 +1,5 @@
 import { FaithWordsRewardsCore } from "./faithwords-reward-core.js";
+import { leaderboardCall,leaderboardStorage,lifetimePoints,cleanName } from "./faithwords-leaderboard.js";
 // FaithWords Google OAuth code flow. Refresh credentials are encrypted in a
 // Secure, HttpOnly, first-party cookie, never exposed to game JavaScript.
 const ORIGIN = 'https://faithcraft.agency';
@@ -235,6 +236,7 @@ export class FaithWordsProgress {
   async fetch(request) {
     const action=new URL(request.url).pathname.slice(1);
     const data=await request.json();
+    if(action.startsWith('leaderboard-')&&action!=='leaderboard-progress')return leaderboardStorage(this.storage,action,data);
     if(!/^[A-Za-z0-9_-]{43}$/.test(data.hash||''))return json({error:'Invalid session'},400);
     const key='session:'+data.hash;
     return this.storage.transaction(async txn=>{
@@ -256,6 +258,7 @@ export class FaithWordsProgress {
       if(action==='logout'){await txn.delete(key);return json({ok:true});}
       if(expiry-now<300*86400000)await txn.put(key,now+GAME_AGE*1000);
       if(action==='session')return json({ok:true});
+      if(action==='leaderboard-progress'){const saved=await txn.get('progress');return json({progress:saved?.progress||null});}
       if(action==='sync'){
         if(!obj(data.progress))return json({error:'Invalid progress'},400);
         const previous=await txn.get('progress');
@@ -267,6 +270,37 @@ export class FaithWordsProgress {
     });
   }
 }
+// Scores are derived from merged saved game progress, never from leaderboard requests.
+async function publishLeaderboard(env,account,progress){
+ if(!gameBinding(env)||!validAccount(account)||!progress)return;
+ try{await leaderboardCall(env,'update',account,{points:lifetimePoints(progress)});}catch(_){/* Cloud save must not fail due to the ranking service. */}
+}
+async function handleLeaderboard(request,env,active){
+ if(request.method!=='POST'||request.headers.get('Origin')!==ORIGIN||!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Forbidden'},403);
+ if(!gameBinding(env))return json({error:'Leaderboard temporarily unavailable'},503);
+ let payload;
+ try{payload=await readPayload(request);}catch{return json({error:'Invalid request'},400);}
+ if(!['list','name','hide'].includes(payload?.op))return json({error:'Invalid leaderboard action'},400);
+ if(payload.op==='name'&&!cleanName(payload.name))return json({error:'Choose a display name of 1–30 characters, without email addresses or links.'},400);
+ const game=gameSession(request);
+ let account='',progress=null;
+ if(game){
+  const check=await callGame(env,game.account,payload.op==='name'?'leaderboard-progress':'session',{hash:await sessionHash(game.secret)});
+  if(check.ok){account=game.account;if(payload.op==='name')progress=(await check.json()).progress;}
+  else if(check.status!==401)return json({error:'Cloud temporarily unavailable'},503);
+ }
+ if(!account&&active){
+  const session=await unseal(readCookie(request,SESSION),env,SESSION);
+  if(session&&validAccount(session.account)){
+   account=session.account;
+   if(payload.op==='name'){const token=await accessFor(session,env);progress=(await loadCloud(token)).snapshot?.progress;}
+  }
+ }
+ if(!account)return json({error:'Sign in with Google'},401);
+ const params=payload.op==='name'?{name:cleanName(payload.name),points:lifetimePoints(progress)}:{offset:payload.offset};
+ return leaderboardCall(env,payload.op,account,params);
+}
+
 async function firstPartyAuth(request,env,ctx,action,driveConfigured) {
   const enabled=gameBinding(env), session=gameSession(request);
   if(action==='session'&&request.method==='GET'&&enabled&&session){
@@ -305,7 +339,10 @@ async function firstPartyAuth(request,env,ctx,action,driveConfigured) {
     const result=await callGame(env,session.account,'sync',{hash,progress:payload.progress,editedAt:payload.editedAt});
     if(result.status===401)return json({error:'Authorization required'},401,[cookie(GAME_SESSION,'',0)]);
     if(!result.ok)return json({error:'Cloud unavailable'},503);
-    return json({account:session.account,...await result.json()},200,[gameCookie(session.account,session.secret)]);
+    const saved=await result.json();
+    const ranking=publishLeaderboard(env,session.account,saved.progress);
+    if(ctx?.waitUntil)ctx.waitUntil(ranking);else await ranking;
+    return json({account:session.account,...saved},200,[gameCookie(session.account,session.secret)]);
   })();
   ctx?.waitUntil?.(task.then(()=>{},()=>{}));
   return task;
@@ -315,6 +352,7 @@ export async function handleFaithwordsAuth(request,env,ctx) {
   const url=new URL(request.url), action=url.pathname.slice(ROOT.length);
   if(url.origin!==ORIGIN)return json({error:'Not found'},404);
   const active=configured(env);
+  if(action==='leaderboard'){try{return await handleLeaderboard(request,env,active);}catch(error){return json({error:error.reauth?'Sign in with Google':'Leaderboard temporarily unavailable'},error.reauth?401:503);}}
   try{
     const fallback=await firstPartyAuth(request,env,ctx,action,active);
     if(fallback)return fallback;
@@ -338,7 +376,7 @@ export async function handleFaithwordsAuth(request,env,ctx) {
     try{payload=await readPayload(request);}catch{return json({error:'Invalid progress'},400);}
     if(!obj(payload?.progress)||payload.account!==session.account)return json({error:'Account mismatch or invalid progress'},400);
     // Once a valid exit save arrives, continue the request if the page disconnects.
-    const task=syncProgress(session,payload,env);
+    const task=syncProgress(session,payload,env).then(async saved=>{const ranking=publishLeaderboard(env,session.account,saved.progress);if(ctx?.waitUntil)ctx.waitUntil(ranking);else await ranking;return saved;});
     ctx?.waitUntil?.(task.catch(()=>{}));
     try{return json(await task);}
     catch(error){

@@ -284,3 +284,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v71: retain daily, mini and challenge board discoveries and hints (c75baa25086589b6658e494b0c4883e728697ee2).
 
 // FaithWords v72: two-finger crossword pinch zoom and continuous one-finger panning (4cb5ad7d4f90fc8eab9341480805422e2141607e).
+
+// FaithWords v73: authenticated global lifetime XP leaderboard (130b6be0d34439cca765d54aca16b1d5ec22b329).
