@@ -244,3 +244,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v51: gameplay motion and horizontal map navigation (a104f9bd84e8e2520f131ecfbb2f04f7efee6ac3).
 
 // FaithWords v52: double animation durations (f05378c1593a14b45e51d7bd194cdb92e64b43c7).
+
+// FaithWords v53: persistent first-party cloud saves and automatic sessions (50e4f3c7dc405ce515f429499a5a9902204d6f82).
