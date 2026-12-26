@@ -252,3 +252,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v55: darker locked journey markers (f604ddbc642b5c4917217afad51fa24d24edc9ef).
 
 // FaithWords v56: 300 levels, larger letter wheels and ten more unique maps (425f527ee6cd43e5f2a041e5756fdb5fa04b4b47).
+
+// FaithWords v57: dark gray locked journey markers (ab32f621617bdcb1fbca78682440be4e2c57030d).
