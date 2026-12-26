@@ -30,7 +30,7 @@ function merge(a,b,preferA=true){
 const ranks=[['Seedling',0],['Seeker',250],['Pilgrim',750],['Explorer',1500],['Word Scholar',3000],['Word Master',6000],['Champion',12000],['Legend',25000],['Master of the Journey',40000]];
 const dayKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 function shiftDay(key,n){const [y,m,d]=key.split('-').map(Number);return dayKey(new Date(y,m-1,d+n,12));}
-function weekKey(key){const [y,m,d]=key.split('-').map(Number);const date=new Date(y,m-1,d,12);return shiftDay(key,-((date.getDay()+6)%7));}
+function weekKey(key){const [y,m,d]=key.split('-').map(Number);const date=new Date(y,m-1,d,12);return shiftDay(key,-date.getDay());}
 const frequency=new Map();let lastLevels=null;
 function classify(word,levels){
  if(lastLevels!==levels){lastLevels=levels;frequency.clear();for(const l of levels||[])for(const w of l.words||[])frequency.set(w,(frequency.get(w)||0)+1);}
@@ -73,9 +73,25 @@ function stats(p,levels){
  for(const i of completed){const s=Math.max(1,Math.min(3,num(r.stars[i])));stars+=s;if(s===3)perfect++;xp+=30+(s-1)*10;}
  for(const v of Object.values(r.combos)){combo=Math.max(combo,num(v));for(const n of [3,5,10,20])if(v>=n)xp+=n;}
  for(let i=0;i+9<levels.length;i+=10)if(Array.from({length:10},(_,n)=>p.completed?.[i+n]).every(Boolean)){sections++;xp+=50;if((i+10)%50===0)xp+=100;}
- const weeks=new Set();
- for(const key of Object.keys(r.days)){weeks.add(weekKey(key));for(const c of challenges(r,key))if(c.value>=c.goal)xp+=c.xp;if(r.days[key].d)xp+=25;if(r.days[key].m)xp+=15;}
- for(const key of weeks)for(const c of challenges(r,key,true))if(c.value>=c.goal)xp+=c.xp;
+ // Preserve the historical Monday-based weekly XP floor at the Sunday cutover.
+ // The same deterministic calculation is used on all devices and on the server.
+ const cutover='2026-12-27',historicDays={},newDays={};
+ for(const key of Object.keys(r.days)){
+  (key<cutover?historicDays:newDays)[key]=r.days[key];
+  for(const c of challenges(r,key))if(c.value>=c.goal)xp+=c.xp;
+  if(r.days[key].d)xp+=25;if(r.days[key].m)xp+=15;
+ }
+ function weeklyXP(days,monday=false){
+  const groups=new Map();
+  for(const key of Object.keys(days)){
+   const start=monday?weekKey(shiftDay(key,-1)):weekKey(key);
+   const row=groups.get(start)||{l:0,w:0,b:0};
+   row.l+=days[key].l.length;row.w+=days[key].w.length;row.b+=days[key].b.length;groups.set(start,row);
+  }
+  let total=0;for(const row of groups.values())total+=(row.l>=10?100:0)+(row.w>=25?100:0)+(row.b>=10?75:0);
+  return total;
+ }
+ xp+=Math.max(weeklyXP(historicDays,true),weeklyXP(historicDays))+weeklyXP(newDays);
  const rank=ranks.reduce((n,v,i)=>xp>=v[1]?i:n,0);
  return {xp,rank,words,brilliant,bonus,long,stars,perfect,combo,sections,completed:completed.length,days:Object.keys(r.days).length,streak:streak(r).count,rush:r.rush};
 }

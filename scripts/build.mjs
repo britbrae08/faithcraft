@@ -274,3 +274,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v66: completed-level Clear button and custom confirmation (710f518e75387105d0dab75a2d8fbc4476b1765b).
 
 // FaithWords v67: readable dark mode menu and accessibility controls (746c36513fa13460f2cc8b2301e080b0e8bf179b).
+
+// FaithWords v68: Sunday weeks, hint price swap, day/night skins, streamlined menu and FFB link (13ee74cd4836ae7e11d94c2efbe9076117004b0f).
