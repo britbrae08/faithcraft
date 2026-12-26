@@ -236,3 +236,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords release v47: persistent center-wheel feedback (8112edbcd6f34d20b20d4a1e97daf201072407cd).
 
 // FaithWords v48: 20 ten-level journey maps (b94b35279af9b5deea0e2b87a7089400ce3bb2b8).
+
+// FaithWords v49: 20 unique route and terrain layouts (1cf6307b003360d36ab4b448eef93205bbc8aefb).
