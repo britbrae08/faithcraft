@@ -288,3 +288,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v73: authenticated global lifetime XP leaderboard (130b6be0d34439cca765d54aca16b1d5ec22b329).
 
 // FaithWords v74: grand prize certificate, reveal, 300-level progress and leaderboard date (1c8fa8b47f105f7f386ffbcf6851a84c94a479d9).
+
+// FaithWords v75: search metadata, About menu and canonical game sitemap entry (649bfb06b82a182a2265c549794908f453049a65).

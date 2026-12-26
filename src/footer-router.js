@@ -48,6 +48,7 @@ async function serveSling(request, url) {
     "Referrer-Policy": "strict-origin-when-cross-origin",
   });
   if (file === "service-worker.js") headers.set("Service-Worker-Allowed", "/sling/");
+  if (file === "index.html") headers.set("Link", '<https://faithcraft.agency/sling/>; rel="canonical"');
   const body = request.method === "HEAD" ? null : asset.binary
     ? Uint8Array.from(atob(asset.body), ch => ch.charCodeAt(0)) : asset.body;
   return new Response(body, {status:200,headers});
@@ -389,6 +390,8 @@ export default {
     }
     if (url.pathname.startsWith('/sling/auth/')) return handleFaithwordsAuth(request, env, ctx);
     if (isSlingPath(url.pathname)) return serveSling(request, url);
+    // Consolidate the old iframe landing URL into the first-party game.
+    if (path === '/faithwords' && ['GET','HEAD'].includes(request.method)) return Response.redirect(new URL('/sling/' + url.search, url.origin).href, 308);
 
     const service = services[path];
     const response = service
@@ -433,7 +436,7 @@ export default {
       })
       .on(".footer-contact", {
         element(element) {
-          element.append(`<span class="footer-meta-line">© ${year} FaithCraft <a class="footer-faithwords-link" href="/sling">FaithWords</a></span>`, { html: true });
+          element.append(`<span class="footer-meta-line">© ${year} FaithCraft <a class="footer-faithwords-link" href="/sling/">FaithWords Bible Word Game</a></span>`, { html: true });
         },
       });
 
