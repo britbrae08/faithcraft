@@ -1,5 +1,6 @@
 import app from "./router.js";
 import gameAssets from "./faithwords-assets.js";
+import { handleFaithwordsAuth } from "./faithwords-auth.js";
 import { privacyHtml } from "./privacy.js";
 import { footerStyles, sharedFooter } from "./shared-footer.js";
 import { readableType } from "./readable-type.js";
@@ -385,6 +386,7 @@ export default {
       const page = privacyHtml.replace('</head>', footerStyles + readableType + pageColorStyles(path) + '</head>').replace('</body>', sharedFooter() + '</body>');
       return new HTMLRewriter().on('a[href]', { element: colorPageLink }).transform(withStickyNavigation(new Response(request.method === "HEAD" ? null : page, { headers: { "Content-Type": "text/html; charset=UTF-8", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } })));
     }
+    if (url.pathname.startsWith('/sling/auth/')) return handleFaithwordsAuth(request, env, ctx);
     if (isSlingPath(url.pathname)) return serveSling(request, url);
 
     const service = services[path];
