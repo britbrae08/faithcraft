@@ -1,3 +1,4 @@
+import { FaithWordsRewardsCore } from "./faithwords-reward-core.js";
 // FaithWords Google OAuth code flow. Refresh credentials are encrypted in a
 // Secure, HttpOnly, first-party cookie, never exposed to game JavaScript.
 const ORIGIN = 'https://faithcraft.agency';
@@ -119,6 +120,7 @@ function mergeProgress(local,remote,preferLocal) {
   for(const k of Object.keys(result.completed)){delete result.foundWords[k];delete result.hintedByLevel[k];}
   result.unlocked=Math.max(Number(local.unlocked)||1,Number(remote?.unlocked)||1);
   result.hintPoints=Math.max(0,Math.min(200,Number(preferred.hintPoints)||0));
+  result.rewards=FaithWordsRewardsCore.merge(local.rewards,remote?.rewards,preferLocal);
   return result;
 }
 async function syncProgress(session,payload,env) {
