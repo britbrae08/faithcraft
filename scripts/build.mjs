@@ -286,3 +286,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v72: two-finger crossword pinch zoom and continuous one-finger panning (4cb5ad7d4f90fc8eab9341480805422e2141607e).
 
 // FaithWords v73: authenticated global lifetime XP leaderboard (130b6be0d34439cca765d54aca16b1d5ec22b329).
+
+// FaithWords v74: grand prize certificate, reveal, 300-level progress and leaderboard date (1c8fa8b47f105f7f386ffbcf6851a84c94a479d9).

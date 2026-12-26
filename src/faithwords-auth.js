@@ -1,5 +1,5 @@
 import { FaithWordsRewardsCore } from "./faithwords-reward-core.js";
-import { leaderboardCall,leaderboardStorage,lifetimePoints,cleanName } from "./faithwords-leaderboard.js";
+import { leaderboardCall,leaderboardStorage,lifetimePoints,cleanName,grandPrizeDate } from "./faithwords-leaderboard.js";
 // FaithWords Google OAuth code flow. Refresh credentials are encrypted in a
 // Secure, HttpOnly, first-party cookie, never exposed to game JavaScript.
 const ORIGIN = 'https://faithcraft.agency';
@@ -153,6 +153,9 @@ function mergeProgress(local,remote,preferLocal) {
   result.unlocked=Math.max(Number(local.unlocked)||1,Number(remote?.unlocked)||1);
   result.hintPoints=Math.max(0,Math.min(200,Number(preferred.hintPoints)||0));
   result.rewards=FaithWordsRewardsCore.merge(local.rewards,remote?.rewards,preferLocal);
+  // Award only after merging all 300 actual journey completions.
+  if(FaithWordsRewardsCore.grandCount(result)===300)FaithWordsRewardsCore.awardGrandPrize(result);
+  else result.rewards.grandPrize=null;
   return result;
 }
 async function syncProgress(session,payload,env) {
@@ -273,7 +276,7 @@ export class FaithWordsProgress {
 // Scores are derived from merged saved game progress, never from leaderboard requests.
 async function publishLeaderboard(env,account,progress){
  if(!gameBinding(env)||!validAccount(account)||!progress)return;
- try{await leaderboardCall(env,'update',account,{points:lifetimePoints(progress)});}catch(_){/* Cloud save must not fail due to the ranking service. */}
+ try{await leaderboardCall(env,'update',account,{points:lifetimePoints(progress),grandPrizeAwardedAt:grandPrizeDate(progress)});}catch(_){/* Cloud save must not fail due to the ranking service. */}
 }
 async function handleLeaderboard(request,env,active){
  if(request.method!=='POST'||request.headers.get('Origin')!==ORIGIN||!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Forbidden'},403);
@@ -297,7 +300,7 @@ async function handleLeaderboard(request,env,active){
   }
  }
  if(!account)return json({error:'Sign in with Google'},401);
- const params=payload.op==='name'?{name:cleanName(payload.name),points:lifetimePoints(progress)}:{offset:payload.offset};
+ const params=payload.op==='name'?{name:cleanName(payload.name),points:lifetimePoints(progress),grandPrizeAwardedAt:grandPrizeDate(progress)}:{offset:payload.offset};
  return leaderboardCall(env,payload.op,account,params);
 }
 
