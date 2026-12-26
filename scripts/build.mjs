@@ -276,3 +276,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v67: readable dark mode menu and accessibility controls (746c36513fa13460f2cc8b2301e080b0e8bf179b).
 
 // FaithWords v68: Sunday weeks, hint price swap, day/night skins, streamlined menu and FFB link (13ee74cd4836ae7e11d94c2efbe9076117004b0f).
+
+// FaithWords v69: viewport-fitting completion popup, persistent footer and high contrast hint balance (0ae86e1b78ec9665b6b8588173b93f99e1ab85fe).
