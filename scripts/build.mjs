@@ -254,3 +254,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v56: 300 levels, larger letter wheels and ten more unique maps (425f527ee6cd43e5f2a041e5756fdb5fa04b4b47).
 
 // FaithWords v57: dark gray locked journey markers (ab32f621617bdcb1fbca78682440be4e2c57030d).
+
+// FaithWords v58: plucked harp gameplay sounds (c7a6d13b41732b5ec7f5ecfaa7b589a5503b006c).
