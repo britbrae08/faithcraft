@@ -260,3 +260,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v59: two-second five-plus-letter fanfare (cde1f5fb56883687f4e2b6197bfde491d27b88dc).
 
 // FaithWords v60: reward journey, challenges, collectibles and Word Rush (dad2a37f1b80dc7b15f5fcb2694e905c9b734785).
+
+// FaithWords v61: completion XP, personal-best stars and illuminated trail (bc5ca801ba49e60edaf11bae47fa9ab8c03475f3).
