@@ -272,3 +272,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v65: escalating five-to-nine-letter harp and screen fanfares (c0a46c7104010ca2577a5c3d3d0bfc612085d27c).
 
 // FaithWords v66: completed-level Clear button and custom confirmation (710f518e75387105d0dab75a2d8fbc4476b1765b).
+
+// FaithWords v67: readable dark mode menu and accessibility controls (746c36513fa13460f2cc8b2301e080b0e8bf179b).
