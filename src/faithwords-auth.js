@@ -117,7 +117,19 @@ function mergeProgress(local,remote,preferLocal) {
   const result={...initial(),...preferred};
   for(const k of ['completed','hardRewards'])result[k]=mergeMaps(local[k],remote?.[k]);
   for(const k of ['bonusWords','foundWords','hintedByLevel'])result[k]=mergeLists(local[k],remote?.[k]);
-  for(const k of Object.keys(result.completed)){delete result.foundWords[k];delete result.hintedByLevel[k];}
+  // An explicit clear starts a new generation of this board, while completion remains permanent.
+  result.boardClearedAt={};
+  const boardKeys=new Set([...Object.keys(local.boardClearedAt||{}),...Object.keys(remote?.boardClearedAt||{}),...Object.keys(result.foundWords),...Object.keys(result.hintedByLevel)]);
+  for(const k of boardKeys){
+    if(!/^\d{1,4}$/.test(k))continue;
+    const a=Number(local.boardClearedAt?.[k])||0,b=Number(remote?.boardClearedAt?.[k])||0;
+    if(Math.max(a,b)>0)result.boardClearedAt[k]=Math.max(a,b);
+    if(a!==b){
+      const newer=a>b?local:remote;
+      result.foundWords[k]=Array.isArray(newer?.foundWords?.[k])?[...newer.foundWords[k]]:[];
+      result.hintedByLevel[k]=Array.isArray(newer?.hintedByLevel?.[k])?[...newer.hintedByLevel[k]]:[];
+    }
+  }
   result.unlocked=Math.max(Number(local.unlocked)||1,Number(remote?.unlocked)||1);
   result.hintPoints=Math.max(0,Math.min(200,Number(preferred.hintPoints)||0));
   result.rewards=FaithWordsRewardsCore.merge(local.rewards,remote?.rewards,preferLocal);

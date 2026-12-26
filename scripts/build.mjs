@@ -264,3 +264,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v61: completion XP, personal-best stars and illuminated trail (bc5ca801ba49e60edaf11bae47fa9ab8c03475f3).
 
 // FaithWords v62: daily puzzle launch and separated mobile HUD (5c1e2262646816c4dd01bae0d4f41c3d2a7e2eba).
+
+// FaithWords v63: completed boards stay filled, explicit clear preserves progression (75cac74f135c172be2b1cc401aa1d53acdc3e402).
