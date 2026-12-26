@@ -248,3 +248,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v53: persistent first-party cloud saves and automatic sessions (50e4f3c7dc405ce515f429499a5a9902204d6f82).
 
 // FaithWords v54: repair completed-by-hints crosswords including Level 78 (e5284e3e431a036d25133fdbfbe0884df4e9bb70).
+
+// FaithWords v55: darker locked journey markers (f604ddbc642b5c4917217afad51fa24d24edc9ef).
