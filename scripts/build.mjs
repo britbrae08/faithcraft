@@ -242,3 +242,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v50: lifecycle sync and renewable Google authorization (87a3a1293359d47720fe6eaf63c25fe38bbc91e4).
 
 // FaithWords v51: gameplay motion and horizontal map navigation (a104f9bd84e8e2520f131ecfbb2f04f7efee6ac3).
+
+// FaithWords v52: double animation durations (f05378c1593a14b45e51d7bd194cdb92e64b43c7).
