@@ -177,7 +177,7 @@ async function verifyGoogleToken(token) {
   if(typeof token!=='string'||token.length<20||token.length>4096)throw Error('Invalid token');
   // Google validates the access token and identifies the OAuth client it was issued to.
   const response=await fetch('https://oauth2.googleapis.com/tokeninfo',{
-    method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({access_token:token}),signal:AbortSignal.timeout(15000)
+    method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)
   });
   if(!response.ok)throw Error('Invalid Google token');
   const info=await response.json();
