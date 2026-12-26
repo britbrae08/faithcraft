@@ -1,6 +1,7 @@
 import app from "./router.js";
 import gameAssets from "./faithwords-assets.js";
 import { handleFaithwordsAuth } from "./faithwords-auth.js";
+export { FaithWordsProgress } from "./faithwords-auth.js";
 import { privacyHtml } from "./privacy.js";
 import { footerStyles, sharedFooter } from "./shared-footer.js";
 import { readableType } from "./readable-type.js";

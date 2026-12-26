@@ -152,13 +152,143 @@ async function readPayload(request) {
   if(enc.encode(text).length>MAX_BYTES)throw Error('Payload too large');
   return JSON.parse(text);
 }
+
+// First-party cloud fallback. Google is used to verify the account only once;
+// the browser then holds a revocable opaque FaithWords session, not a Google token.
+const GAME_SESSION = '__Secure-fw-game-v53';
+const GAME_AGE = 365*86400;
+const validAccount = id => typeof id==='string'&&/^\d{1,40}$/.test(id);
+const gameBinding = env => !!env?.FAITHWORDS_PROGRESS;
+async function sessionHash(value) {
+  return b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(value))));
+}
+function gameSession(request) {
+  const [account,secret,extra]=readCookie(request,GAME_SESSION).split('.');
+  return !extra&&validAccount(account)&&/^[A-Za-z0-9_-]{43}$/.test(secret||'')?{account,secret}:null;
+}
+function gameCookie(account,secret) {
+  return cookie(GAME_SESSION,account+'.'+secret,GAME_AGE);
+}
+async function callGame(env,account,action,data) {
+  const stub=env.FAITHWORDS_PROGRESS.get(env.FAITHWORDS_PROGRESS.idFromName('faithwords:'+account));
+  return stub.fetch('https://faithwords.internal/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+}
+async function verifyGoogleToken(token) {
+  if(typeof token!=='string'||token.length<20||token.length>4096)throw Error('Invalid token');
+  // Google validates the access token and identifies the OAuth client it was issued to.
+  const response=await fetch('https://oauth2.googleapis.com/tokeninfo',{
+    method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({access_token:token}),signal:AbortSignal.timeout(15000)
+  });
+  if(!response.ok)throw Error('Invalid Google token');
+  const info=await response.json();
+  const audience=info.aud||info.audience;
+  const issued=info.azp||info.issued_to;
+  if(audience!==CLIENT_ID||(issued&&issued!==CLIENT_ID)||!(Number(info.expires_in)>0))throw Error('Wrong OAuth client or expired token');
+  const profile=await(await google('https://openidconnect.googleapis.com/v1/userinfo',token)).json();
+  const account=String(profile.sub||'');
+  const tokenAccount=String(info.sub||info.user_id||'');
+  if(!validAccount(account)||(tokenAccount&&tokenAccount!==account))throw Error('Invalid Google identity');
+  return account;
+}
+function mergeSnapshot(local,remote) {
+  if(!obj(local?.progress))return obj(remote?.progress)?remote:null;
+  const remoteAt=Number(remote?.editedAt||remote?.savedAt)||0;
+  const localAt=Math.max(0,Math.min(Date.now()+300000,Number(local.editedAt||local.savedAt)||0));
+  const preferLocal=localAt?localAt>=remoteAt:score(local.progress)>score(remote?.progress);
+  return {version:1,editedAt:Math.max(localAt,remoteAt)||Date.now(),progress:mergeProgress(local.progress,remote?.progress,preferLocal)};
+}
+export class FaithWordsProgress {
+  constructor(state){this.storage=state.storage;}
+  async fetch(request) {
+    const action=new URL(request.url).pathname.slice(1);
+    const data=await request.json();
+    if(!/^[A-Za-z0-9_-]{43}$/.test(data.hash||''))return json({error:'Invalid session'},400);
+    const key='session:'+data.hash;
+    return this.storage.transaction(async txn=>{
+      const now=Date.now();
+      if(action==='create'){
+        // Retain a bounded set of devices and remove expired sessions.
+        const sessions=await txn.list({prefix:'session:'});
+        const live=[...sessions].filter(([,v])=>v>now).sort((a,b)=>a[1]-b[1]);
+        for(const [k,v] of sessions)if(v<=now)await txn.delete(k);
+        for(const [k] of live.slice(0,Math.max(0,live.length-39)))await txn.delete(k);
+        const existing=await txn.get('progress');
+        const combined=mergeSnapshot(data.drive,existing);
+        if(combined)await txn.put('progress',combined);
+        await txn.put(key,now+GAME_AGE*1000);
+        return json({ok:true});
+      }
+      const expiry=await txn.get(key);
+      if(!(expiry>now)){if(expiry)await txn.delete(key);return json({error:'Sign in required'},401);}
+      if(action==='logout'){await txn.delete(key);return json({ok:true});}
+      if(expiry-now<300*86400000)await txn.put(key,now+GAME_AGE*1000);
+      if(action==='session')return json({ok:true});
+      if(action==='sync'){
+        if(!obj(data.progress))return json({error:'Invalid progress'},400);
+        const previous=await txn.get('progress');
+        const saved=mergeSnapshot({progress:data.progress,editedAt:data.editedAt},previous);
+        if(!previous||JSON.stringify(previous)!==JSON.stringify(saved))await txn.put('progress',saved);
+        return json({progress:saved.progress,editedAt:saved.editedAt});
+      }
+      return json({error:'Not found'},404);
+    });
+  }
+}
+async function firstPartyAuth(request,env,ctx,action,driveConfigured) {
+  const enabled=gameBinding(env), session=gameSession(request);
+  if(action==='session'&&request.method==='GET'&&enabled&&session){
+    const result=await callGame(env,session.account,'session',{hash:await sessionHash(session.secret)});
+    if(result.ok)return json({configured:driveConfigured,persistent:true,account:session.account,mode:'faithcraft'},200,[gameCookie(session.account,session.secret)]);
+    if(result.status!==401)return json({error:'Cloud unavailable'},503);
+    return json({configured:driveConfigured,persistent:true,account:null},200,[cookie(GAME_SESSION,'',0)]);
+  }
+  if(action==='exchange'){
+    if(!enabled)return json({error:'Cloud unavailable'},503);
+    if(request.method!=='POST'||request.headers.get('Origin')!==ORIGIN||!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Forbidden'},403);
+    try{
+      const payload=await readPayload(request);
+      const account=await verifyGoogleToken(payload.token);
+      if(payload.account&&payload.account!==account)return json({error:'Account mismatch'},403);
+      // Copy only the existing app-data save. Do not store the Google bearer token.
+      const {snapshot:drive}=await loadCloud(payload.token);
+      const secret=random(32),hash=await sessionHash(secret);
+      const result=await callGame(env,account,'create',{hash,drive});
+      if(!result.ok)return json({error:'Cloud unavailable'},503);
+      return json({account,mode:'faithcraft'},200,[gameCookie(account,secret)]);
+    }catch{return json({error:'Could not establish persistent session'},502);}
+  }
+  if(!enabled||!session||!['sync','logout'].includes(action))return null;
+  if(request.method!=='POST'||request.headers.get('Origin')!==ORIGIN||!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Forbidden'},403);
+  const hash=await sessionHash(session.secret);
+  if(action==='logout'){
+    const result=await callGame(env,session.account,'logout',{hash});
+    if(!result.ok&&result.status!==401)return json({error:'Could not sign out'},503);
+    return json({ok:true},200,[cookie(GAME_SESSION,'',0),cookie(SESSION,'',0),cookie(STATE,'',0)]);
+  }
+  let payload;
+  try{payload=await readPayload(request);}catch{return json({error:'Invalid progress'},400);}
+  if(payload.account!==session.account||!obj(payload.progress))return json({error:'Account mismatch or invalid progress'},400);
+  const task=(async()=>{
+    const result=await callGame(env,session.account,'sync',{hash,progress:payload.progress,editedAt:payload.editedAt});
+    if(result.status===401)return json({error:'Authorization required'},401,[cookie(GAME_SESSION,'',0)]);
+    if(!result.ok)return json({error:'Cloud unavailable'},503);
+    return json({account:session.account,...await result.json()},200,[gameCookie(session.account,session.secret)]);
+  })();
+  ctx?.waitUntil?.(task.then(()=>{},()=>{}));
+  return task;
+}
+
 export async function handleFaithwordsAuth(request,env,ctx) {
   const url=new URL(request.url), action=url.pathname.slice(ROOT.length);
   if(url.origin!==ORIGIN)return json({error:'Not found'},404);
   const active=configured(env);
+  try{
+    const fallback=await firstPartyAuth(request,env,ctx,action,active);
+    if(fallback)return fallback;
+  }catch{return json({error:'Cloud temporarily unavailable'},503);}
   if(action==='session'&&request.method==='GET') {
     const session=active?await unseal(readCookie(request,SESSION),env,SESSION):null;
-    return json({configured:active,account:session?.account||null});
+    return json({configured:active,persistent:gameBinding(env),account:session?.account||null,mode:session?'drive':null});
   }
   // Same-site, JSON-only mutations. No cross-origin credentials or CORS grants.
   if(action==='logout'||action==='sync'){
@@ -166,7 +296,7 @@ export async function handleFaithwordsAuth(request,env,ctx) {
       !request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Forbidden'},403);
     if(action==='logout'){
       if(active){const s=await unseal(readCookie(request,SESSION),env,SESSION);if(s)accessCache.delete(s.refresh);}
-      return json({ok:true},200,[cookie(SESSION,'',0),cookie(STATE,'',0)]);
+      return json({ok:true},200,[cookie(SESSION,'',0),cookie(STATE,'',0),cookie(GAME_SESSION,'',0)]);
     }
     if(!active)return json({error:'Automatic sync is not configured'},503);
     const session=await unseal(readCookie(request,SESSION),env,SESSION);
