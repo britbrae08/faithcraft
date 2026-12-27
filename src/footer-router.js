@@ -384,9 +384,9 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = normalizePath(url.pathname);
-    if (path === "/timers") {
+    if (path === "/timers" || path === "/timers/chess") {
       if (!["GET", "HEAD"].includes(request.method)) return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
-      return new Response(request.method === "HEAD" ? null : timersHtml, {
+      return new Response(request.method === "HEAD" ? null : (path === "/timers" ? timersHtml : chessHtml), {
         headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff" }
       });
     }
@@ -527,7 +527,7 @@ p{font-size:14px;margin-top:48px}
 <div><span>00</span><small>Seconds</small></div>
 </section>
 <p><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span id="zone"></span></p>
-<button disabled><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h15l-2-4c3-8-2-12-8-14L9 6 3 12l3 3 6-4c0 4-5 4-5 6zM7 17h11"/><circle cx="10" cy="8.5" r=".6"/></svg>Chess Timer</button>
+<button onclick="location.href='/timers/chess'" style="cursor:pointer"><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h15l-2-4c3-8-2-12-8-14L9 6 3 12l3 3 6-4c0 4-5 4-5 6zM7 17h11"/><circle cx="10" cy="8.5" r=".6"/></svg>Chess Timer</button>
 <noscript>Enable JavaScript to see your local countdown.</noscript>
 </main>
 <script>
@@ -595,6 +595,216 @@ function sky(){
 }
 sky();
 window.addEventListener('resize',sky);
+</script>
+</body>
+</html>
+`;
+
+const chessHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Timer | FaithCraft</title>
+<link rel="icon" href="/faithcraft-logo.jpg">
+<meta name="theme-color" content="#010c18">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 90% 0,#0b3741,transparent 50%),#010c18;color:#fffaf2;font:16px Arial,sans-serif;min-height:100svh}
+a{color:#e9ce98;text-decoration:none}
+header,.row,.bar,summary,h2{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;padding:24px 5%;font-size:15px}
+.brand{font:bold 23px Georgia,serif;letter-spacing:-.04em;color:white}
+.brand span,h2 svg,summary svg{color:#edc373}
+main{width:min(94%,900px);margin:3vh auto 0;padding:0 0 36px}
+h1{text-align:center;font:normal clamp(42px,6vw,70px) Georgia,serif;margin:0}
+p{color:#c0d2d9;text-align:center;line-height:1.5;margin:10px auto 32px;text-wrap:balance}
+.row{margin:16px 0}
+h2,summary{font-size:19px;font-weight:600;margin:0}
+h2{min-width:116px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.choices,.fields{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;flex:1}
+button,input,details{background:#102333;border:1px solid #294253;color:inherit;border-radius:14px;font:inherit}
+button,summary{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font-weight:bold;padding:13px 16px}
+.choices button{padding:22px 0;font-size:clamp(17px,2vw,21px);white-space:nowrap}
+.choices button span{font-size:.74em;color:#bad7d7}
+@media(hover:hover){.choices button:hover,.bar button:hover,summary:hover{background:#174b50;border-color:#6bb9b0}}
+button:active{filter:brightness(1.35)}
+details{margin-top:24px;background:#0a1c2a}
+summary{padding:17px;border-radius:14px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';margin-left:auto;color:#edc373}
+details[open] summary:after{content:'−'}
+form{padding:0 16px 16px}
+.fields{grid-template-columns:repeat(3,1fr);margin:6px 0 14px}
+label{font-size:14px;color:#c0d2d9}
+input{display:block;width:100%;padding:12px;font-size:18px;color:white;margin-top:6px}
+.primary{color:#071729;background:#f6cd82;border-color:#f6cd82}
+form button{width:100%}
+#game{height:100vh;height:100dvh;display:grid;grid-template-rows:1fr auto 1fr;overscroll-behavior:none}
+.face{border:none;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1vh;font-size:clamp(14px,3vh,22px);background:#112539;color:#e4edf3;cursor:default;padding:0}
+#white{background:#f5efe2;color:#122638}
+#black{transform:rotate(180deg)}
+.face b{font:700 min(22vw,22dvh)/1 Arial;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.face b.long{font-size:min(16vw,21dvh)}
+.face small{font-weight:400}
+#game .active{background:#11665f;color:white;cursor:pointer;box-shadow:inset 0 0 0 5px #65d5b4}
+#game .expired{background:#9a3236;color:white}
+.bar{justify-content:center;flex-wrap:wrap;padding:12px 4px;gap:8px}
+.bar button{font-size:15px;padding:12px}
+.bar .primary:hover{background:#ffe3aa}
+@media(max-width:760px){
+header{padding:16px 5%}
+main{width:91%;margin-top:10px}
+p{font-size:14px;margin:8px auto 18px}
+.row{display:block;margin:14px 0}
+h2{margin-bottom:7px;font-size:17px}
+.choices{grid-template-columns:repeat(3,1fr);gap:6px}
+.choices button{padding:12px 0;border-radius:10px}
+details{margin-top:16px}
+summary{padding:13px;font-size:17px}
+}
+@media(max-height:500px){.bar{padding:5px}.face b{font-size:18dvh}}
+</style>
+</head>
+<body>
+<div id="picker">
+<header><a class="brand" href="/">Faith<span>Craft</span></a><a href="/timers">← All timers</a></header>
+<main>
+<h1>Chess Timer</h1>
+<p>Choose a starting time for each player. The number after + is the seconds added after each move.</p>
+<div id="groups"></div>
+<details>
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Custom</summary>
+<form>
+<div class="fields">
+<label>Minutes<input type="number" name="minutes" min="0" max="999" required value="5" inputmode="numeric"></label>
+<label>Seconds<input type="number" name="seconds" min="0" max="59" required value="0" inputmode="numeric"></label>
+<label>+ Sec/move<input type="number" name="bonus" min="0" max="999" required value="0" inputmode="numeric"></label>
+</div>
+<button class="primary">Set clock</button>
+</form>
+</details>
+</main>
+</div>
+<div id="game" hidden>
+<button class="face" id="black"><span>Black</span><b></b><small></small></button>
+<div class="bar">
+<button id="back">Timers</button>
+<button class="primary" id="toggle">Start</button>
+<button id="reset">Reset</button>
+</div>
+<button class="face" id="white"><span>White</span><b></b><small></small></button>
+</div>
+<script>
+const get = id => document.getElementById(id);
+const presets = [
+  ['Bullet','M13 2c1 6-4 6-3 11-2-1-3-3-3-5-6 7-2 14 5 14s12-9 1-20Z',[[20,1],[30,0],[60,0],[60,1],[120,0],[120,1]]],
+  ['Blitz','M14 2 4 14h7l-1 8 10-13h-7Z',[[180,0],[180,2],[300,0],[300,3],[300,5],[360,0]]],
+  ['Rapid','M12 7v5l3 2M12 2a10 10 0 1 0 .01 0',[[600,0],[600,5],[900,0],[900,10],[1800,0],[3600,0]]]
+];
+for(const [name,path,options] of presets){
+  const row=document.createElement('section');
+  row.className='row';
+  row.innerHTML='<h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+name+'</h2><div class="choices"></div>';
+  for(const [seconds,inc] of options){
+    const button=document.createElement('button');
+    const unit=seconds<60?'sec':'min';
+    const amount=seconds<60?seconds:seconds/60;
+    button.innerHTML=amount+(seconds<60||!inc?' <span>'+unit+'</span>':'')+(inc?' + '+inc:'');
+    button.title=amount+' '+unit+' per player, '+inc+' seconds added per move';
+    button.setAttribute('aria-label',button.title);
+    button.onclick=()=>setup(seconds,inc);
+    row.lastChild.append(button);
+  }
+  get('groups').append(row);
+}
+const form=document.querySelector('form');
+form.oninput=()=>form.elements.seconds.setCustomValidity('');
+form.onsubmit=e=>{
+  e.preventDefault();
+  const {minutes,seconds,bonus}=form.elements;
+  const total=minutes.valueAsNumber*60+seconds.valueAsNumber;
+  if(!total){
+    seconds.setCustomValidity('Choose at least one second of starting time.');
+    seconds.reportValidity();
+    return;
+  }
+  setup(total,bonus.valueAsNumber);
+};
+const faces=[get('white'),get('black')];
+let base,bonus,left,turn,deadline,state,frame,previous;
+function setup(seconds,inc){
+  if(!get('picker').hidden)previous=document.activeElement;
+  base=seconds;bonus=inc;left=[seconds*1000,seconds*1000];turn=0;state='ready';
+  get('picker').hidden=true;get('game').hidden=false;
+  window.scrollTo(0,0);
+  render();
+  get('toggle').focus({preventScroll:true});
+}
+function format(ms){
+  const s=Math.ceil(ms/1000);
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function render(){
+  clearTimeout(frame);
+  faces.forEach((face,i)=>{
+    const active=state==='running'&&i===turn;
+    const expired=state==='ended'&&i===turn;
+    face.classList.toggle('active',active);
+    face.classList.toggle('expired',expired);
+    face.disabled=!active;
+    const b=face.querySelector('b'), time=format(left[i]);
+    if(b.textContent!==time)b.textContent=time;
+    b.classList.toggle('long',time.length>5);
+    const hint=expired?'Time’s up':state==='ended'?'Game over':active?'Tap after your move':state==='running'?'Waiting':state==='paused'?'Paused':bonus?'+'+bonus+' sec per move':'No increment';
+    const small=face.querySelector('small');
+    if(small.textContent!==hint)small.textContent=hint;
+  });
+  get('toggle').hidden=state==='ended';
+  get('toggle').textContent=state==='running'?'Pause':state==='paused'?'Resume':'Start';
+  if(state==='running')frame=setTimeout(()=>{sync(Date.now());render()},left[turn]%1000||1000);
+}
+function sync(now){
+  if(state!=='running')return;
+  left[turn]=Math.max(0,deadline-now);
+  if(!left[turn])state='ended';
+}
+function move(i){
+  if(state!=='running'||i!==turn)return;
+  const now=Date.now();
+  sync(now);
+  if(state==='running'){
+    left[i]+=bonus*1000;
+    turn=1-i;
+    deadline=now+left[turn];
+  }
+  render();
+}
+faces.forEach((face,i)=>face.onclick=()=>move(i));
+get('toggle').onclick=()=>{
+  const now=Date.now();
+  if(state==='running'){
+    sync(now);
+    if(state==='running')state='paused';
+  }else if(state!=='ended'){
+    deadline=now+left[turn];
+    state='running';
+  }
+  render();
+};
+function discard(action){
+  if(state==='running')get('toggle').click();
+  if(state==='paused'&&!confirm('Discard the current game?'))return;
+  action();
+}
+get('reset').onclick=()=>discard(()=>setup(base,bonus));
+get('back').onclick=()=>discard(()=>{
+  get('game').hidden=true;get('picker').hidden=false;
+  previous?.focus();
+});
 </script>
 </body>
 </html>
