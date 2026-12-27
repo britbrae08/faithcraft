@@ -519,7 +519,15 @@ const timersHtml = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>New Year’s Countdown to 2027 | FaithCraft</title>
+<title>2027 New Year’s Countdown &amp; Free Chess Timer | FaithCraft</title>
+<meta name="description" content="Count down to midnight on January 1, 2027 in your local time zone, or open a free two-player chess clock for Bullet, Blitz, Rapid and custom games.">
+<meta property="og:title" content="2027 New Year’s Countdown &amp; Chess Timer">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://faithcraft.agency/timers">
+<meta property="og:description" content="Watch the countdown to 2027 in your local time zone or play timed chess with two players on one device.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"CollectionPage","name":"2027 New Year’s Countdown and Chess Timer","url":"https://faithcraft.agency/timers","description":"Free local New Year’s countdown and two-player chess clock from FaithCraft.","hasPart":[{"@type":"WebApplication","name":"2027 New Year’s Countdown","url":"https://faithcraft.agency/timers","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true},{"@type":"WebApplication","name":"FaithCraft Chess Timer","url":"https://faithcraft.agency/timers/chess","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true}]}
+</script>
 <link rel="canonical" href="https://faithcraft.agency/timers">
 <link rel="manifest" href="/timers/manifest.webmanifest">
 <link rel="icon" href="/timers/icon-192.png">
@@ -535,7 +543,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 header{position:absolute;top:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:clamp(14px,3vw,36px) 4vw;z-index:1}
 a{color:inherit;text-decoration:none;font: bold 23px Georgia,serif;letter-spacing:-.04em}
 a span{color:#efc477}
-button{font:600 16px Arial;color:#ffe2a8;background:#071828bf;border:1px solid #dcb77388;border-radius:50px;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 28px}
+button,.chessLink{letter-spacing:normal;font:600 16px Arial;color:#ffe2a8;background:#071828bf;border:1px solid #dcb77388;border-radius:50px;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 28px}
 #expand{cursor:pointer;width:44px;height:44px;padding:0;border-color:#ffffff42;color:white}
 #expand:hover{background:#245458}
 #install{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;height:44px;padding:0 20px;cursor:pointer;background:#f4ce87;color:#06192a}
@@ -564,13 +572,31 @@ h1{letter-spacing:.18em}
 p{font-size:14px;margin-top:48px}
 }
 @media(max-height:500px){main{padding:38px 0 12px}strong{font-size:21vh}p{margin:14px 0}header{padding:8px 3vw}button{height:40px}a{font-size:18px}}
+header nav{display:flex;gap:8px}
+#openMenu{cursor:pointer;width:44px;height:44px;padding:0;border-color:#ffffff42;color:white}
+#openMenu:hover,.chessLink:hover,#timerMenu button:hover{background:#245458}
+#timerMenu,#timerAbout{width:min(92vw,520px);padding:24px;max-height:86dvh;background:#091e2e;color:#fffaf0;border:1px solid #efc47788;border-radius:20px}
+#timerMenu::backdrop,#timerAbout::backdrop{background:#010c18bf}
+#timerMenu{width:min(90vw,300px);padding:14px}
+#timerMenu button{width:100%;justify-content:flex-start;border-radius:12px;cursor:pointer}
+#timerMenu form button{justify-content:center;border:none}
+#timerAbout h2{color:#f4ce87;margin:0}
+#timerAbout h3{font-size:18px;margin:18px 0 8px}
+#timerAbout p{display:block;font-size:16px;line-height:1.55;margin:0 0 18px}
+#timerAbout a{font:inherit;color:#ffdc94;letter-spacing:normal;text-decoration:underline}
+#timerAbout button{cursor:pointer}
+@media(max-width:420px){header{padding-inline:2vw}header nav{gap:3px}#expand,#openMenu{width:40px;height:40px}#install{padding:0 9px}}
+@media(max-width:365px){#install svg{display:none}header a{font-size:14px}}
+@media(max-height:500px){main{padding-top:62px}}
 </style>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
 <header><a href="/">Faith<span>Craft</span></a>
 <button id="install"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Install Timers</button>
-<button id="expand" aria-label="Enter fullscreen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></header>
+<nav aria-label="Timer controls"><button id="expand" aria-label="Enter fullscreen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+<button id="openMenu" aria-label="Open menu" aria-haspopup="dialog" aria-controls="timerMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+</nav></header>
 <main>
 <h1 aria-live="polite"><span>New Year’s Countdown</span><strong>2027</strong></h1>
 <section role="timer" aria-label="Time until 2027">
@@ -580,15 +606,36 @@ p{font-size:14px;margin-top:48px}
 <div><span>00</span><small>Seconds</small></div>
 </section>
 <p><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span id="zone"></span></p>
-<button onclick="location.href='/timers/chess'" style="cursor:pointer"><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h15l-2-4c3-8-2-12-8-14L9 6 3 12l3 3 6-4c0 4-5 4-5 6zM7 17h11"/><circle cx="10" cy="8.5" r=".6"/></svg>Chess Timer</button>
+<a class="chessLink" href="/timers/chess"><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h15l-2-4c3-8-2-12-8-14L9 6 3 12l3 3 6-4c0 4-5 4-5 6zM7 17h11"/><circle cx="10" cy="8.5" r=".6"/></svg>Chess Timer</a>
 <noscript>Enable JavaScript to see your local countdown.</noscript>
 </main>
+<dialog id="timerMenu" aria-label="Timers menu">
+<button id="openTimerAbout" aria-haspopup="dialog" aria-controls="timerAbout">About</button>
+<form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="timerAbout" aria-labelledby="timerAboutTitle">
+<h2 id="timerAboutTitle">About FaithCraft Timers</h2>
+<h3>When does the 2027 New Year’s countdown end?</h3>
+<p>The countdown reaches zero at midnight on January 1, 2027, in your device’s time zone. Check the time zone below the digits to see which midnight you’re counting down to.</p>
+<p>Follow the days, hours, minutes and seconds left in 2026. For a New Year’s Eve gathering, use the fullscreen button where available so everyone can see the final seconds and the Happy New Year greeting.</p>
+<h3>Free chess timer for two players</h3>
+<p>Playing across a chessboard? Open the <a href="/timers/chess">two-player chess clock</a> on one phone, tablet or computer. Choose Bullet, Blitz, Rapid or a custom time control. Tap your clock after each move to start your opponent’s turn. Switch Sides matches the clocks to your seats.</p>
+<h3>How do I add Timers to my home screen?</h3>
+<p>Choose Install Timers at the top of this page for the install prompt or instructions for your browser. The Timers icon opens this countdown with the chess clock one tap away.</p>
+<form method="dialog"><button>Close</button></form>
+</dialog>
 <dialog id="installHelp" aria-labelledby="helpTitle">
 <h2 id="helpTitle">Install Timers</h2>
 <p id="steps"></p>
 <form method="dialog"><button>Close</button></form>
 </dialog>
 <script>
+const timerMenu=document.getElementById('timerMenu');
+document.getElementById('openMenu').onclick=()=>timerMenu.showModal();
+document.getElementById('openTimerAbout').onclick=()=>{
+  timerMenu.close();
+  document.getElementById('timerAbout').showModal();
+};
 const installButton=document.getElementById('install');
 const help=document.getElementById('installHelp');
 let installEvent;
@@ -793,6 +840,19 @@ dialog form{padding:0}
 @keyframes glow{50%{text-shadow:0 0 24px #ffc770;transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){#party i{display:none}#game.celebrate .expired b{animation:none}}
 @media(max-width:400px){.bar{gap:5px}.bar button{padding:10px 8px;font-size:14px}}
+@media (orientation:portrait){
+ #game.swapped #white{grid-row:1}
+ #game.swapped #black{grid-row:3}
+ #game.swapped .bar{grid-row:2}
+}
+@media (orientation:landscape){
+ #game.swapped #white{grid-column:2}
+ #game.swapped #black{grid-column:1}
+}
+.bar button{min-height:44px}
+#swap{color:#ffdc94}
+@media(max-width:480px){.bar{gap:4px}.bar button{padding:9px 7px;font-size:14px}}
+@media(max-width:365px){.bar button{font-size:13px;padding-inline:5px}}
 </style>
 </head>
 <body>
@@ -820,7 +880,8 @@ dialog form{padding:0}
 <div class="bar">
 <button id="back">Timers</button>
 <button class="primary" id="toggle">Start</button>
-<button id="reset">Reset</button><button class="menuButton" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+<button id="reset">Reset</button>
+<button id="swap" aria-pressed="false" title="Swap the positions of White and Black">Switch Sides</button><button class="menuButton" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 </div>
 <button class="face" id="white"><span>White</span><b></b><small></small></button>
 </div>
@@ -837,7 +898,7 @@ dialog form{padding:0}
 <h3>How does a chess clock with increment work?</h3>
 <p>In a 3 + 2 game, each player starts with three minutes. Tap your clock after moving to add two seconds to your remaining time and start your opponent’s clock. Chess players call this a Fischer increment.</p>
 <h3>How to use the two-player timer</h3>
-<p>Press Start to begin White’s turn. Tap the highlighted clock after each move. Pause stops both clocks. When either clock reaches zero, choose Restart to play again immediately with the same settings.</p>
+<p>Press Start to begin White’s turn. Tap the highlighted clock after each move. Use Switch Sides to match the clocks to the board without changing either player’s time or turn. Pause stops both clocks. When either clock reaches zero, choose Restart to play again immediately with the same settings.</p>
 <form method="dialog"><button class="primary">Close</button></form>
 </dialog>
 <script>
@@ -1002,6 +1063,10 @@ function discard(action){
   if(state==='paused'&&!confirm('Discard the current game?'))return;
   action();
 }
+get('swap').onclick=()=>{
+  const switched=get('game').classList.toggle('swapped');
+  get('swap').setAttribute('aria-pressed',String(switched));
+};
 get('reset').onclick=()=>discard(()=>setup(base,bonus));
 get('back').onclick=()=>discard(()=>{
   stopParty();
