@@ -294,3 +294,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v77: simplified completion reviews, last-attempt stats and licensed NIV integration (a56e69328b331364f916f65f6a50453611ca8c87).
 
 // FaithWords v78: actual KJV passages for all 300 levels, bundled for offline reading (2651c44281f35df2db6e31c52f163437f2c81329).
+
+// FaithWords v79: classic green/cream board-game visual refresh; gameplay, geometry and state unchanged (c64ddfe348c34075c3b4ebcd073cadd6941bc1bb).
