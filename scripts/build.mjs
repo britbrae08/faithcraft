@@ -298,3 +298,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v79: classic green/cream board-game visual refresh; gameplay, geometry and state unchanged (c64ddfe348c34075c3b4ebcd073cadd6941bc1bb).
 
 // FaithWords v80: always-visible Previous and completion-gated Next, direct adjacent level navigation (f25ffc573e5661797077a076060bf74eb86a532a).
+
+// FaithWords v81: wheel-side control stacks, permanent Stats and Clear, first-completion-only popups, no leaderboard hide button (ede80522f325e3bf0b66708fcc1141f190f767df).
