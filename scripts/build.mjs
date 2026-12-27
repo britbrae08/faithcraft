@@ -302,3 +302,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v81: wheel-side control stacks, permanent Stats and Clear, first-completion-only popups, no leaderboard hide button (ede80522f325e3bf0b66708fcc1141f190f767df).
 
 // FaithWords v82: permanent animated golden map-completion badges (c63b1091f4f9a858e9cf4f336dcaa4b62aa35f50).
+
+// FaithWords v83: next collection reward previews, rank/XP requirements and progress (d2e747c7e63b2acd1a72f526a1438323622dc604).
