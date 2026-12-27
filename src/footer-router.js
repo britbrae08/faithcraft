@@ -591,6 +591,16 @@ header nav{display:flex;gap:8px}
 #zone{border-bottom:1px dotted #89afae;padding:4px 0}
 main p{margin:clamp(8px,3vh,32px) 0 12px}
 #returnYear{color:#ffdb94;margin-bottom:10px}
+#yearDialog{width:min(92vw,400px);padding:24px;color:#fffaf0;background:#091e2e;border:1px solid #efc47788;border-radius:20px}
+#yearDialog::backdrop{background:#010c18bf}
+#yearDialog h2{color:#ffdc94;margin:0 0 18px;font-size:22px}
+#yearDialog input{display:block;margin:10px 0 20px;width:100%;font:24px Arial;padding:12px;color:white;background:#102c40;border:1px solid #587689;border-radius:10px}
+#yearDialog form div{display:flex;gap:10px}
+#yearDialog button{flex:1;padding:0 10px;cursor:pointer}
+#yearDialog button[type=submit]{background:#f4ce87;color:#06192a}
+section[data-wide="true"]{grid-template-columns:repeat(3,1fr);row-gap:clamp(12px,3vh,34px);font-size:min(15vw,12vh,124px)}
+section[data-wide="true"] div:first-child{grid-column:1/-1;font-size:min(17vw,12vh,124px)}
+section[data-wide="true"] div:nth-child(2):before{display:none}
 #zones{width:min(92vw,450px);border-radius:20px;padding:20px;background:#091e2e;color:#fffaf0;border:1px solid #efc47788}
 #zones::backdrop{background:#010c18bf}
 #zones h2{font-size:22px;color:#ffdc94;margin:0}
@@ -631,6 +641,14 @@ body:has(#show[open]){overflow:hidden}
 <a class="chessLink" href="/timers/chess"><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h15l-2-4c3-8-2-12-8-14L9 6 3 12l3 3 6-4c0 4-5 4-5 6zM7 17h11"/><circle cx="10" cy="8.5" r=".6"/></svg>Chess Timer</a>
 <noscript>Enable JavaScript to see your local countdown.</noscript>
 </main>
+<dialog id="yearDialog" aria-labelledby="yearTitle">
+<form id="yearForm">
+<h2 id="yearTitle">Change countdown year</h2>
+<label for="targetYear" id="yearHint">New Year’s Day</label>
+<input type="number" id="targetYear" inputmode="numeric" step="1" max="99999" required autofocus>
+<div><button type="button" id="cancelYear">Cancel</button><button type="submit">Set Year</button></div>
+</form>
+</dialog>
 <dialog id="zones" aria-labelledby="zoneTitle">
 <form method="dialog"><h2 id="zoneTitle">Time zone</h2><button>Close</button></form>
 <input type="search" id="searchZone" aria-label="Search time zones" placeholder="Search by city or region" autocomplete="off" autofocus>
@@ -642,6 +660,7 @@ body:has(#show[open]){overflow:hidden}
 <button><span>Happy New Year!</span><b id="celebrationYear"></b></button>
 </dialog>
 <dialog id="timerMenu" aria-label="Timers menu">
+<button id="changeYear" aria-haspopup="dialog" aria-controls="yearDialog">Change Year</button>
 <button id="fanfare">Fanfare</button>
 <button id="openTimerAbout" aria-haspopup="dialog" aria-controls="timerAbout">About</button>
 <form method="dialog"><button>Close</button></form>
@@ -649,7 +668,7 @@ body:has(#show[open]){overflow:hidden}
 <dialog id="timerAbout" aria-labelledby="timerAboutTitle">
 <h2 id="timerAboutTitle">About FaithCraft Timers</h2>
 <h3>When does the New Year’s countdown end?</h3>
-<p>The countdown reaches zero at midnight on January 1 in the selected time zone. It uses your device’s time zone by default. Tap the zone below the digits to search for another city or return to Automatic.</p>
+<p>Choose Change Year in the menu to count down to any future year through 99999. The countdown reaches zero at midnight on January 1 in the selected time zone. It uses your device’s time zone by default. Tap the zone below the digits to search for another city or return to Automatic.</p>
 <p>At midnight, fireworks continue until you tap anywhere to start the next year’s countdown. Choose Fanfare in the menu to start the show early. If you do, you can return to the upcoming New Year after the show.</p>
 <h3>Free chess timer for two players</h3>
 <p>Playing across a chessboard? Open the <a href="/timers/chess">two-player chess clock</a> on one phone, tablet or computer. Choose Bullet, Blitz, Rapid or a custom time control. Tap your clock after each move to start your opponent’s turn. Switch Sides matches the clocks to your seats.</p>
@@ -705,6 +724,15 @@ const picker=byId('zones'), show=byId('show'), search=byId('searchZone');
 const screenCanvas=byId('fireworks'), brush=screenCanvas.getContext('2d');
 const autoZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
 const readable=z=>z.startsWith('Etc/GMT')?'UTC'+(z[7]==='-'?'+':'−')+z.slice(8).padStart(2,'0')+':00':z.replaceAll('_',' ').replaceAll('/',' / ');
+let chosenYear=0;
+try{chosenYear=Number(localStorage.getItem('timers.year'))}catch{}
+function rememberYear(y){
+  chosenYear=y;
+  try{
+    if(y)localStorage.setItem('timers.year',String(y));
+    else localStorage.removeItem('timers.year');
+  }catch{}
+}
 let returnDeadline=0;
 let selected='',zone,year,deadline,tick,frame;
 try{selected=localStorage.getItem('timers.zone')||'';new Intl.DateTimeFormat('en',{timeZone:selected||autoZone()})}catch{selected=''}
@@ -737,7 +765,9 @@ function setYear(y){
 function syncZone(){
   zone=selected||autoZone();
   byId('zone').textContent=readable(zone);
-  setYear(localParts(Date.now(),zone).year+1);
+  const next=localParts(Date.now(),zone).year+1;
+  if(!Number.isInteger(chosenYear)||chosenYear<next||chosenYear>99999)chosenYear=0;
+  setYear(chosenYear||next);
 }
 function refresh(){
   clearTimeout(tick);
@@ -746,6 +776,9 @@ function refresh(){
   const now=Date.now();
   const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
   const parts=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+  const section=document.querySelector('section');
+  const wide=String(parts[0]>=1000);
+  if(section.getAttribute('data-wide')!==wide)section.setAttribute('data-wide',wide);
   digits.forEach((el,i)=>{
     const value=String(parts[i]).padStart(2,'0');
     if(el.textContent!==value)el.textContent=value;
@@ -754,7 +787,33 @@ function refresh(){
   if(!byId('returnYear').hidden && now>=returnDeadline)byId('returnYear').hidden=true;
   tick=setTimeout(refresh,1000-now%1000);
 }
-byId('returnYear').onclick=()=>{syncZone();refresh()};
+const yearDialog=byId('yearDialog'),yearInput=byId('targetYear');
+byId('changeYear').onclick=()=>{
+  timerMenu.close();
+  yearInput.min=localParts(Date.now(),zone).year+1;
+  byId('yearHint').textContent='Choose a year from '+yearInput.min+' to 99999.';
+  yearInput.value=year;
+  yearInput.setCustomValidity('');
+  yearDialog.showModal();
+  yearInput.select();
+};
+byId('cancelYear').onclick=()=>yearDialog.close();
+yearInput.oninput=()=>yearInput.setCustomValidity('');
+byId('yearForm').onsubmit=e=>{
+  e.preventDefault();
+  const y=yearInput.valueAsNumber;
+  const next=localParts(Date.now(),zone).year+1;
+  if(!Number.isInteger(y)||y<next||y>99999){
+    yearInput.setCustomValidity('Enter a whole year from '+next+' to 99999.');
+    yearInput.reportValidity();
+    return;
+  }
+  yearDialog.close();
+  rememberYear(y===next?0:y);
+  setYear(y);
+  refresh();
+};
+byId('returnYear').onclick=()=>{rememberYear(0);syncZone();refresh()};
 function chooseZone(value){
   selected=value;
   try{localStorage.setItem('timers.zone',value)}catch{}
@@ -866,7 +925,8 @@ function endShow(){
   show.close();
   screenCanvas.width=1;
   const current=localParts(Date.now(),zone).year;
-  setYear(Math.max(current+1,year===current+1?year+1:year));
+  if(chosenYear && chosenYear<=current)rememberYear(0);
+  setYear(chosenYear||Math.max(current+1,year===current+1?year+1:year));
   refresh();
 }
 show.onclick=endShow;
@@ -979,6 +1039,11 @@ form button{width:100%}
 .face b.long{font-size:min(16vw,21dvh)}
 .face small{font-weight:400}
 #game .active{background:#11665f;color:white;cursor:pointer;box-shadow:inset 0 0 0 5px #65d5b4}
+#game .active.lowTime{background:#941c32;box-shadow:inset 0 0 0 5px #ff8981;animation:timeWarning 1.6s ease-in-out infinite}
+@keyframes timeWarning{
+  50%{background:#bc2436;box-shadow:inset 0 0 0 8px #ffb7a9,inset 0 0 55px #ff544f80}
+}
+@media(prefers-reduced-motion:reduce){#game .active.lowTime{animation:none}}
 #game .expired{background:#9a3236;color:white}
 .bar{justify-content:center;flex-wrap:wrap;padding:12px 4px;gap:8px}
 .bar button{font-size:15px;padding:12px}
@@ -1131,6 +1196,30 @@ function enableAudio(){
     if(audio.state!=='running')audio.resume().catch(()=>{});
   }catch{}
 }
+// Two short impacts simulate a clock plunger landing and its latch engaging.
+let clickBuffer;
+function mechanicalClick(){
+  try{
+    enableAudio();
+    if(!audio)return;
+    if(!clickBuffer){
+      const rate=audio.sampleRate;
+      clickBuffer=audio.createBuffer(1,Math.ceil(rate*.085),rate);
+      const data=clickBuffer.getChannelData(0);
+      for(let i=0;i<data.length;i++){
+        const t=i/rate,noise=Math.random()*2-1;
+        const impact=.45*noise*Math.exp(-t*550)+.23*Math.sin(2*Math.PI*720*t)*Math.exp(-t*150);
+        const u=t-.018;
+        const latch=u<0?0:(.33*noise*Math.exp(-u*410)+.27*Math.sin(2*Math.PI*295*u)*Math.exp(-u*97));
+        data[i]=impact+latch;
+      }
+    }
+    const source=audio.createBufferSource();
+    source.buffer=clickBuffer;
+    source.connect(audio.destination);
+    source.start();
+  }catch{}
+}
 function stopParty(){
   clearTimeout(stopTimer);
   if(alarm){alarm.stop();alarm.disconnect();alarm=null}
@@ -1199,6 +1288,7 @@ function render(){
     const expired=state==='ended'&&i===turn;
     face.classList.toggle('active',active);
     face.classList.toggle('expired',expired);
+    face.classList.toggle('lowTime',active&&left[i]>0&&left[i]<=60000);
     face.disabled=!active;
     const b=face.querySelector('b'), time=format(left[i]);
     if(b.textContent!==time)b.textContent=time;
@@ -1224,6 +1314,7 @@ function move(i){
     left[i]+=bonus*1000;
     turn=1-i;
     deadline=now+left[turn];
+    mechanicalClick();
   }
   render();
 }
