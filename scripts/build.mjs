@@ -300,3 +300,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v80: always-visible Previous and completion-gated Next, direct adjacent level navigation (f25ffc573e5661797077a076060bf74eb86a532a).
 
 // FaithWords v81: wheel-side control stacks, permanent Stats and Clear, first-completion-only popups, no leaderboard hide button (ede80522f325e3bf0b66708fcc1141f190f767df).
+
+// FaithWords v82: permanent animated golden map-completion badges (c63b1091f4f9a858e9cf4f336dcaa4b62aa35f50).
