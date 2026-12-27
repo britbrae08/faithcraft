@@ -23,6 +23,26 @@ function awardGrandPrize(p,now=new Date()){
  if(existing){r.grandPrize=existing;return existing;}
  return r.grandPrize={at:now.toISOString(),seen:false};
 }
+const reviewFields=['hintsUsed','invalidGuesses','longestCombo','attemptBonusWords','stars','bestStars','xpEarned','hardBonus','sectionBonus','bonusWordsFound'];
+function cleanReview(value){
+ if(!value||!Number.isFinite(value.at)||value.at<=0)return null;
+ const out={at:value.at,sectionDone:!!value.sectionDone};
+ for(const k of reviewFields)out[k]=Math.min(k==='stars'||k==='bestStars'?3:1000000,num(value[k]));
+ return out;
+}
+function mergeReviews(a,b){
+ const result={};
+ for(const k of keys(a,b).filter(k=>/^\d{1,3}$/.test(k)&&Number(k)<300)){
+  const x=cleanReview(a?.[k]),y=cleanReview(b?.[k]);
+  if(x||y)result[k]=!y||x&&x.at>=y.at?x:y;
+ }
+ return result;
+}
+function recordReview(p,index,detail){
+ const r=ensure(p);r.latestCompletion ||= {};
+ const previous=r.latestCompletion[index];
+ r.latestCompletion[index]=cleanReview({...detail,at:Math.max(Date.now(),(previous?.at||0)+1)});
+}
 function merge(a,b,preferA=true){
  a=obj(a);b=obj(b);
  const days={};
@@ -41,7 +61,7 @@ function merge(a,b,preferA=true){
  for(const k of ['3','5','survival'])rush[k]=Math.max(num(a.rush?.[k]),num(b.rush?.[k]));
  const preferred=preferA?a:b,other=preferA?b:a;
  const cosmetics={...obj(other.cosmetics),...obj(preferred.cosmetics)};
- return {v:1,solved,stars:maxmap(a.stars,b.stars),combos:maxmap(a.combos,b.combos),attempts,days,rush,cosmetics,grandPrize:mergePrize(a.grandPrize,b.grandPrize)};
+ return {v:1,solved,stars:maxmap(a.stars,b.stars),combos:maxmap(a.combos,b.combos),attempts,days,rush,cosmetics,grandPrize:mergePrize(a.grandPrize,b.grandPrize),latestCompletion:mergeReviews(a.latestCompletion,b.latestCompletion)};
 }
 const ranks=[['Seedling',0],['Seeker',250],['Pilgrim',750],['Explorer',1500],['Word Scholar',3000],['Word Master',6000],['Champion',12000],['Legend',25000],['Master of the Journey',40000]];
 const dayKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -159,6 +179,6 @@ const cosmetics=[
  {type:'sound',id:'classic',label:'Concert harp',rank:0},{type:'sound',id:'celtic',label:'Celtic harp',rank:2},{type:'sound',id:'piano',label:'Soft piano',rank:4},
  {type:'verse',id:'classic',label:'Classic',rank:0},{type:'verse',id:'parchment',label:'Parchment',rank:1},{type:'verse',id:'illuminated',label:'Illuminated gold',rank:5}
 ];
-root.FaithWordsRewardsCore=Object.freeze({grandCount,awardGrandPrize,mergePrize,merge,ensure,start,note,stats,classify,wordXP,challenges,streak,dayKey,weekKey,shiftDay,ranks,trophies,cosmetics});
+root.FaithWordsRewardsCore=Object.freeze({recordReview,cleanReview,mergeReviews,grandCount,awardGrandPrize,mergePrize,merge,ensure,start,note,stats,classify,wordXP,challenges,streak,dayKey,weekKey,shiftDay,ranks,trophies,cosmetics});
 })(rewardScope);
 export const FaithWordsRewardsCore=rewardScope.FaithWordsRewardsCore;

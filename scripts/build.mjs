@@ -290,3 +290,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v74: grand prize certificate, reveal, 300-level progress and leaderboard date (1c8fa8b47f105f7f386ffbcf6851a84c94a479d9).
 
 // FaithWords v75: search metadata, About menu and canonical game sitemap entry (649bfb06b82a182a2265c549794908f453049a65).
+
+// FaithWords v77: simplified completion reviews, last-attempt stats and licensed NIV integration (a56e69328b331364f916f65f6a50453611ca8c87).

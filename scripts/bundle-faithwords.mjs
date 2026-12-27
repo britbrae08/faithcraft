@@ -43,7 +43,7 @@ try {
   }
   const levels=levelContext.window.FaithWordsLevels;
   if(!Array.isArray(levels)||levels.length<300||levelContext.window.FaithWordsLevelQuality?.summary.errorCount!==0)throw Error('Invalid leaderboard level catalog');
-  await writeFile('src/faithwords-leaderboard-levels.js','// Generated from '+revision+'\nexport default '+JSON.stringify(levels.map(l=>({letters:l.letters,words:l.words})))+';\n');
+  await writeFile('src/faithwords-leaderboard-levels.js','// Generated from '+revision+'\nexport default '+JSON.stringify(levels.map(l=>({letters:l.letters,words:l.words,verse:l.verse})))+';\n');
   console.log('Bundled FaithWords '+revision+' with '+entries.length+' assets; app shell verified.');
 } finally {
   await rm(temp,{recursive:true,force:true});

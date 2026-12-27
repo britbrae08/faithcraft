@@ -1,5 +1,6 @@
 import app from "./router.js";
 import gameAssets from "./faithwords-assets.js";
+import { serveFaithWordsScripture } from "./faithwords-scripture.js";
 import { handleFaithwordsAuth } from "./faithwords-auth.js";
 export { FaithWordsProgress } from "./faithwords-auth.js";
 import { privacyHtml } from "./privacy.js";
@@ -389,6 +390,7 @@ export default {
       return new HTMLRewriter().on('a[href]', { element: colorPageLink }).transform(withStickyNavigation(new Response(request.method === "HEAD" ? null : page, { headers: { "Content-Type": "text/html; charset=UTF-8", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } })));
     }
     if (url.pathname.startsWith('/sling/auth/')) return handleFaithwordsAuth(request, env, ctx);
+    if (url.pathname === '/sling/scripture') return serveFaithWordsScripture(request,env);
     if (isSlingPath(url.pathname)) return serveSling(request, url);
     // Consolidate the old iframe landing URL into the first-party game.
     if (path === '/faithwords' && ['GET','HEAD'].includes(request.method)) return Response.redirect(new URL('/sling/' + url.search, url.origin).href, 308);
