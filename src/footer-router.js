@@ -609,7 +609,6 @@ body:has(#show[open]){overflow:hidden}
 #show button{position:absolute;inset:0;width:100%;height:100%;flex-direction:column;background:none;border:0;border-radius:0;cursor:pointer;gap:1vh;padding:0;text-shadow:0 3px 18px #00101c,0 0 40px #00101c}
 #show span{font:normal min(9vw,10vh) Georgia,serif}
 #show b{font:normal min(31vw,36vh)/1 Georgia,serif;color:#ffe29b}
-#show em{position:absolute;bottom:8%;font:16px Arial;background:#031427bb;border-radius:40px;padding:12px 20px}
 </style>
 </head>
 <body>
@@ -640,7 +639,7 @@ body:has(#show[open]){overflow:hidden}
 </dialog>
 <dialog id="show" aria-label="New Year fireworks">
 <canvas id="fireworks" aria-hidden="true"></canvas>
-<button><span>Happy New Year!</span><b id="celebrationYear"></b><em>Tap anywhere to continue</em></button>
+<button><span>Happy New Year!</span><b id="celebrationYear"></b></button>
 </dialog>
 <dialog id="timerMenu" aria-label="Timers menu">
 <button id="fanfare">Fanfare</button>
