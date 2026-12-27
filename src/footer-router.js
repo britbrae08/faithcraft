@@ -693,7 +693,16 @@ const chessHtml = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess Timer | FaithCraft</title>
+<title>Free Online Chess Timer for Two Players | Bullet, Blitz &amp; Rapid</title>
+<meta name="description" content="Play over-the-board chess with a free two-player chess clock. Choose Bullet, Blitz, Rapid or custom time controls with per-move increments on one phone or computer.">
+<link rel="canonical" href="https://faithcraft.agency/timers/chess">
+<meta property="og:title" content="Free Online Chess Timer for Two Players | FaithCraft">
+<meta property="og:description" content="Share one device for Bullet, Blitz or Rapid chess. Choose from 18 presets or set your own time and increment.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://faithcraft.agency/timers/chess">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"FaithCraft Chess Timer","url":"https://faithcraft.agency/timers/chess","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Two-player online chess clock with Bullet, Blitz, Rapid and custom time controls and Fischer increments."}
+</script>
 <link rel="manifest" href="/timers/manifest.webmanifest">
 <link rel="icon" href="/faithcraft-logo.jpg">
 <meta name="theme-color" content="#010c18">
@@ -735,7 +744,7 @@ form button{width:100%}
 #game{height:100vh;height:100dvh;display:grid;grid-template-rows:1fr auto 1fr;overscroll-behavior:none}
 .face{border:none;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1vh;font-size:clamp(14px,3vh,22px);background:#112539;color:#e4edf3;cursor:default;padding:0}
 #white{background:#f5efe2;color:#122638}
-#black{transform:rotate(180deg)}
+
 .face b{font:700 min(22vw,22dvh)/1 Arial;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
 .face b.long{font-size:min(16vw,21dvh)}
 .face small{font-weight:400}
@@ -756,11 +765,39 @@ details{margin-top:16px}
 summary{padding:13px;font-size:17px}
 }
 @media(max-height:500px){.bar{padding:5px}.face b{font-size:18dvh}}
+
+@media (orientation:landscape) {
+ #game{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
+ #white{grid-area:1/1}
+ #black{grid-area:1/2}
+ .bar{grid-area:2/1/3/3}
+ .face b{font-size:min(15vw,32dvh)}
+ .face b.long{font-size:min(11vw,30dvh)}
+}
+.face b{white-space:nowrap}
+header a:nth-child(2){margin-left:auto}
+.menuButton{padding:9px;display:flex}
+dialog{width:min(92vw,550px);padding:24px;border:1px solid #486572;background:#081c2c;color:#fffaf0;border-radius:20px;max-height:88dvh}
+dialog::backdrop{background:#000b}
+dialog p{text-align:left;margin:12px 0 20px;line-height:1.55;text-wrap:pretty}
+dialog h2{color:#f6cd82;font-size:23px}
+dialog h3{font-size:17px;margin:0}
+dialog form{padding:0}
+#menu{width:min(90vw,300px);padding:14px}
+#menu button{width:100%;text-align:left}
+#menu form button{background:none;border:none;color:#edc373;text-align:center}
+#party{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#party i{position:absolute;width:9px;height:16px;top:-20px;animation:fall 2.6s ease-in both}
+@keyframes fall{to{transform:translate(var(--drift),110dvh) rotate(720deg) rotateY(900deg)}}
+#game.celebrate .expired b{animation:glow 1s ease-in-out 5}
+@keyframes glow{50%{text-shadow:0 0 24px #ffc770;transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#party i{display:none}#game.celebrate .expired b{animation:none}}
+@media(max-width:400px){.bar{gap:5px}.bar button{padding:10px 8px;font-size:14px}}
 </style>
 </head>
 <body>
 <div id="picker">
-<header><a class="brand" href="/">Faith<span>Craft</span></a><a href="/timers">← All timers</a></header>
+<header><a class="brand" href="/">Faith<span>Craft</span></a><a href="/timers">← All timers</a><button class="menuButton" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></header>
 <main>
 <h1>Chess Timer</h1>
 <p>Choose a starting time for each player. The number after + is the seconds added after each move.</p>
@@ -783,10 +820,26 @@ summary{padding:13px;font-size:17px}
 <div class="bar">
 <button id="back">Timers</button>
 <button class="primary" id="toggle">Start</button>
-<button id="reset">Reset</button>
+<button id="reset">Reset</button><button class="menuButton" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 </div>
 <button class="face" id="white"><span>White</span><b></b><small></small></button>
 </div>
+<div id="party" aria-hidden="true" hidden></div>
+<dialog id="menu" aria-label="Chess timer menu">
+<button id="openAbout">About</button>
+<form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+<h2 id="aboutTitle">About the FaithCraft Chess Timer</h2>
+<p>This free online chess clock lets two players share a phone, tablet or computer while playing on a physical chessboard. Both clocks face the same way. No account or download is required.</p>
+<h3>Bullet, Blitz and Rapid time controls</h3>
+<p>Choose one of 18 presets, from 20 seconds + 1 for Bullet to 3 + 2 for Blitz or 15 + 10 for Rapid. For a custom chess timer, set the minutes, seconds and bonus time per move.</p>
+<h3>How does a chess clock with increment work?</h3>
+<p>In a 3 + 2 game, each player starts with three minutes. Tap your clock after moving to add two seconds to your remaining time and start your opponent’s clock. Chess players call this a Fischer increment.</p>
+<h3>How to use the two-player timer</h3>
+<p>Press Start to begin White’s turn. Tap the highlighted clock after each move. Pause stops both clocks. When either clock reaches zero, choose Restart to play again immediately with the same settings.</p>
+<form method="dialog"><button class="primary">Close</button></form>
+</dialog>
 <script>
 const get = id => document.getElementById(id);
 const presets = [
@@ -803,14 +856,14 @@ for(const [name,path,options] of presets){
     const unit=seconds<60?'sec':'min';
     const amount=seconds<60?seconds:seconds/60;
     button.innerHTML=amount+(seconds<60||!inc?' <span>'+unit+'</span>':'')+(inc?' + '+inc:'');
-    button.title=amount+' '+unit+' per player, '+inc+' seconds added per move';
+    button.title=amount+' '+unit+' per player, '+inc+(inc===1?' second':' seconds')+' added per move';
     button.setAttribute('aria-label',button.title);
     button.onclick=()=>setup(seconds,inc);
     row.lastChild.append(button);
   }
   get('groups').append(row);
 }
-const form=document.querySelector('form');
+const form=document.querySelector('#picker form');
 form.oninput=()=>form.elements.seconds.setCustomValidity('');
 form.onsubmit=e=>{
   e.preventDefault();
@@ -825,7 +878,65 @@ form.onsubmit=e=>{
 };
 const faces=[get('white'),get('black')];
 let base,bonus,left,turn,deadline,state,frame,previous;
+let audio, alarm, stopTimer;
+function enableAudio(){
+  try{
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!Context)return;
+    if(!audio)audio=new Context();
+    if(audio.state!=='running')audio.resume().catch(()=>{});
+  }catch{}
+}
+function stopParty(){
+  clearTimeout(stopTimer);
+  if(alarm){alarm.stop();alarm.disconnect();alarm=null}
+  get('party').replaceChildren();
+  get('party').hidden=true;
+  get('game').classList.remove('celebrate');
+}
+function celebrate(){
+  const party=get('party');
+  party.hidden=false;
+  get('game').classList.add('celebrate');
+  stopTimer=setTimeout(stopParty,5000);
+  if(audio && audio.state==='running'){
+    const gain=audio.createGain();
+    alarm=audio.createOscillator();
+    alarm.frequency.value=880;
+    alarm.connect(gain);
+    gain.connect(audio.destination);
+    const start=audio.currentTime;
+    gain.gain.setValueAtTime(0,start);
+    for(let i=0;i<10;i++){
+      const t=start+i*0.5;
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(0.14,t+0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t+0.49);
+    }
+    alarm.start(start);
+    alarm.stop(start+5);
+  }
+  for(let i=0;i<130;i++){
+    const piece=document.createElement('i');
+    piece.style.left=Math.random()*100+'%';
+    piece.style.background=['#ffc354','#54e4c7','#fff7da','#ee8591'][i%4];
+    piece.style.animationDelay=Math.random()*2.4+'s';
+    piece.style.setProperty('--drift',(Math.random()-.5)*36+'vw');
+    party.append(piece);
+  }
+}
+document.querySelectorAll('.menuButton').forEach(button=>button.onclick=()=>{
+  if(state==='running')get('toggle').click();
+  stopParty();
+  get('menu').showModal();
+});
+get('openAbout').onclick=()=>{
+  get('menu').close();
+  get('about').showModal();
+};
+window.addEventListener('pagehide',stopParty);
 function setup(seconds,inc){
+  stopParty();
   if(!get('picker').hidden)previous=document.activeElement;
   base=seconds;bonus=inc;left=[seconds*1000,seconds*1000];turn=0;state='ready';
   get('picker').hidden=true;get('game').hidden=false;
@@ -852,14 +963,14 @@ function render(){
     const small=face.querySelector('small');
     if(small.textContent!==hint)small.textContent=hint;
   });
-  get('toggle').hidden=state==='ended';
-  get('toggle').textContent=state==='running'?'Pause':state==='paused'?'Resume':'Start';
+
+  get('toggle').textContent=state==='ended'?'Restart':state==='running'?'Pause':state==='paused'?'Resume':'Start';
   if(state==='running')frame=setTimeout(()=>{sync(Date.now());render()},left[turn]%1000||1000);
 }
 function sync(now){
   if(state!=='running')return;
   left[turn]=Math.max(0,deadline-now);
-  if(!left[turn])state='ended';
+  if(!left[turn]){state='ended';celebrate()}
 }
 function move(i){
   if(state!=='running'||i!==turn)return;
@@ -874,6 +985,8 @@ function move(i){
 }
 faces.forEach((face,i)=>face.onclick=()=>move(i));
 get('toggle').onclick=()=>{
+  if(state==='ended')setup(base,bonus);
+  if(state!=='running')enableAudio();
   const now=Date.now();
   if(state==='running'){
     sync(now);
@@ -891,6 +1004,7 @@ function discard(action){
 }
 get('reset').onclick=()=>discard(()=>setup(base,bonus));
 get('back').onclick=()=>discard(()=>{
+  stopParty();
   get('game').hidden=true;get('picker').hidden=false;
   previous?.focus();
 });
