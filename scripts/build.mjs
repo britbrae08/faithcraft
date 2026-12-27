@@ -306,3 +306,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v83: next collection reward previews, rank/XP requirements and progress (d2e747c7e63b2acd1a72f526a1438323622dc604).
 
 // FaithWords v84: circular animated completion medallions inside the least occupied map corner (209374243e06535c9bd1d9e5d06221b3ba7275c8).
+
+// FaithWords v85: expanded milestone collections, actual skins/sound profiles, longest answer per map (30aef9a375df519bb60eb2e5160e817f1cf0fdf0).
