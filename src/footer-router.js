@@ -544,8 +544,6 @@ header{position:absolute;top:0;width:100%;display:flex;align-items:center;justif
 a{color:inherit;text-decoration:none;font: bold 23px Georgia,serif;letter-spacing:-.04em}
 a span{color:#efc477}
 button,.chessLink{letter-spacing:normal;font:600 16px Arial;color:#ffe2a8;background:#071828bf;border:1px solid #dcb77388;border-radius:50px;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 28px}
-#expand{cursor:pointer;width:44px;height:44px;padding:0;border-color:#ffffff42;color:white}
-#expand:hover{background:#245458}
 #install{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;height:44px;padding:0 20px;cursor:pointer;background:#f4ce87;color:#06192a}
 #install:hover{background:#ffdfa2}
 #installHelp{max-width:min(90vw,390px);padding:26px;border:1px solid #efc47788;border-radius:20px;background:#091e2e;color:#fffaf0}
@@ -585,16 +583,40 @@ header nav{display:flex;gap:8px}
 #timerAbout p{display:block;font-size:16px;line-height:1.55;margin:0 0 18px}
 #timerAbout a{font:inherit;color:#ffdc94;letter-spacing:normal;text-decoration:underline}
 #timerAbout button{cursor:pointer}
-@media(max-width:420px){header{padding-inline:2vw}header nav{gap:3px}#expand,#openMenu{width:40px;height:40px}#install{padding:0 9px}}
+@media(max-width:420px){header{padding-inline:2vw}header nav{gap:3px}#openMenu{width:40px;height:40px}#install{padding:0 9px}}
 @media(max-width:365px){#install svg{display:none}header a{font-size:14px}}
 @media(max-height:500px){main{padding-top:62px}}
+#chooseZone,#returnYear{cursor:pointer;color:#d3eeee;background:transparent;border:0;font-size:15px;padding:0 12px;min-height:44px;height:auto}
+#chooseZone:hover,#returnYear:hover{background:#143548}
+#zone{border-bottom:1px dotted #89afae;padding:4px 0}
+main p{margin:clamp(8px,3vh,32px) 0 12px}
+#returnYear{color:#ffdb94;margin-bottom:10px}
+#zones{width:min(92vw,450px);border-radius:20px;padding:20px;background:#091e2e;color:#fffaf0;border:1px solid #efc47788}
+#zones::backdrop{background:#010c18bf}
+#zones h2{font-size:22px;color:#ffdc94;margin:0}
+#zones form{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+#zones button,#zones input{width:100%;padding:12px;border-radius:10px;text-align:left;justify-content:start;cursor:pointer;color:#fffaf0;background:#102c40;font:16px Arial;border:1px solid #37556a}
+#zones form button{width:auto;height:40px}
+#zones input{cursor:text}
+#zones input::placeholder{color:#b7c6d0}
+#zones #deviceZone{margin:10px 0;color:#ffda91;height:auto}
+#placeList{overflow:auto;overscroll-behavior:contain;max-height:45dvh}
+#placeList button{border:0;background:none;height:auto}
+#zones button:hover,#placeList [aria-pressed=true]{background:#1a5559}
+body:has(#show[open]){overflow:hidden}
+#show{position:fixed;inset:0;width:100%;height:100%;max-height:none;max-width:none;padding:0;margin:0;border:0;background:radial-gradient(ellipse at bottom,#0d3848,#010716 77%);color:white;cursor:pointer;overflow:hidden}
+#show[open]{display:grid;place-items:center}
+#show button{position:absolute;inset:0;width:100%;height:100%;flex-direction:column;background:none;border:0;border-radius:0;cursor:pointer;gap:1vh;padding:0;text-shadow:0 3px 18px #00101c,0 0 40px #00101c}
+#show span{font:normal min(9vw,10vh) Georgia,serif}
+#show b{font:normal min(31vw,36vh)/1 Georgia,serif;color:#ffe29b}
+#show em{position:absolute;bottom:8%;font:16px Arial;background:#031427bb;border-radius:40px;padding:12px 20px}
 </style>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
 <header><a href="/">Faith<span>Craft</span></a>
 <button id="install"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Install Timers</button>
-<nav aria-label="Timer controls"><button id="expand" aria-label="Enter fullscreen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+<nav aria-label="Timer controls">
 <button id="openMenu" aria-label="Open menu" aria-haspopup="dialog" aria-controls="timerMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 </nav></header>
 <main>
@@ -605,19 +627,31 @@ header nav{display:flex;gap:8px}
 <div><span>00</span><small>Minutes</small></div>
 <div><span>00</span><small>Seconds</small></div>
 </section>
-<p><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span id="zone"></span></p>
+<p><button id="chooseZone" aria-haspopup="dialog" aria-controls="zones" title="Change time zone"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span id="zone"></span><span aria-hidden="true">⌄</span></button></p>
+<button id="returnYear" hidden></button>
 <a class="chessLink" href="/timers/chess"><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h15l-2-4c3-8-2-12-8-14L9 6 3 12l3 3 6-4c0 4-5 4-5 6zM7 17h11"/><circle cx="10" cy="8.5" r=".6"/></svg>Chess Timer</a>
 <noscript>Enable JavaScript to see your local countdown.</noscript>
 </main>
+<dialog id="zones" aria-labelledby="zoneTitle">
+<form method="dialog"><h2 id="zoneTitle">Time zone</h2><button>Close</button></form>
+<input type="search" id="searchZone" aria-label="Search time zones" placeholder="Search by city or region" autocomplete="off" autofocus>
+<button id="deviceZone">Automatic</button>
+<div id="placeList"></div>
+</dialog>
+<dialog id="show" aria-label="New Year fireworks">
+<canvas id="fireworks" aria-hidden="true"></canvas>
+<button><span>Happy New Year!</span><b id="celebrationYear"></b><em>Tap anywhere to continue</em></button>
+</dialog>
 <dialog id="timerMenu" aria-label="Timers menu">
+<button id="fanfare">Fanfare</button>
 <button id="openTimerAbout" aria-haspopup="dialog" aria-controls="timerAbout">About</button>
 <form method="dialog"><button>Close</button></form>
 </dialog>
 <dialog id="timerAbout" aria-labelledby="timerAboutTitle">
 <h2 id="timerAboutTitle">About FaithCraft Timers</h2>
-<h3>When does the 2027 New Year’s countdown end?</h3>
-<p>The countdown reaches zero at midnight on January 1, 2027, in your device’s time zone. Check the time zone below the digits to see which midnight you’re counting down to.</p>
-<p>Follow the days, hours, minutes and seconds left in 2026. For a New Year’s Eve gathering, use the fullscreen button where available so everyone can see the final seconds and the Happy New Year greeting.</p>
+<h3>When does the New Year’s countdown end?</h3>
+<p>The countdown reaches zero at midnight on January 1 in the selected time zone. It uses your device’s time zone by default. Tap the zone below the digits to search for another city or return to Automatic.</p>
+<p>At midnight, fireworks continue until you tap anywhere to start the next year’s countdown. Choose Fanfare in the menu to start the show early. If you do, you can return to the upcoming New Year after the show.</p>
 <h3>Free chess timer for two players</h3>
 <p>Playing across a chessboard? Open the <a href="/timers/chess">two-player chess clock</a> on one phone, tablet or computer. Choose Bullet, Blitz, Rapid or a custom time control. Tap your clock after each move to start your opponent’s turn. Switch Sides matches the clocks to your seats.</p>
 <h3>How do I add Timers to my home screen?</h3>
@@ -666,37 +700,187 @@ installButton.onclick=async()=>{
     : 'In Chrome or Edge, select the install icon in the address bar or look for Install Timers in the browser menu. If installation is unavailable, bookmark this page as Timers.';
   help.showModal();
 };
-const digits = document.querySelectorAll('section span');
-const title = document.querySelector('h1 span');
-let tick;
+const byId=id=>document.getElementById(id);
+const digits=document.querySelectorAll('section span');
+const picker=byId('zones'), show=byId('show'), search=byId('searchZone');
+const screenCanvas=byId('fireworks'), brush=screenCanvas.getContext('2d');
+const autoZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+const readable=z=>z.startsWith('Etc/GMT')?'UTC'+(z[7]==='-'?'+':'−')+z.slice(8).padStart(2,'0')+':00':z.replaceAll('_',' ').replaceAll('/',' / ');
+let returnDeadline=0;
+let selected='',zone,year,deadline,tick,frame;
+try{selected=localStorage.getItem('timers.zone')||'';new Intl.DateTimeFormat('en',{timeZone:selected||autoZone()})}catch{selected=''}
+function localParts(time,z){
+  const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:z,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'});
+  return Object.fromEntries(fmt.formatToParts(time).map(p=>[p.type,Number(p.value)]));
+}
+function midnight(y,z){
+  const target=Date.UTC(y,0,1);
+  let guess=target;
+  for(let i=0;i<4;i++){
+    const p=localParts(guess,z);
+    const delta=target-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
+    if(!delta)break;
+    guess+=delta;
+  }
+  return guess;
+}
+function setYear(y){
+  year=y;
+  deadline=midnight(y,zone);
+  document.querySelector('h1 strong').textContent=y;
+  document.querySelector('section').setAttribute('aria-label','Time until '+y);
+  document.title=y+' New Year’s Countdown & Free Chess Timer | FaithCraft';
+  const next=localParts(Date.now(),zone).year+1;
+  returnDeadline=y>next?midnight(next,zone):0;
+  byId('returnYear').hidden=y<=next;
+  byId('returnYear').textContent='Return to '+next+' countdown';
+}
+function syncZone(){
+  zone=selected||autoZone();
+  byId('zone').textContent=readable(zone);
+  setYear(localParts(Date.now(),zone).year+1);
+}
 function refresh(){
   clearTimeout(tick);
-  const now = Date.now();
-  const seconds = Math.max(0, Math.ceil((new Date(2027,0,1).getTime()-now)/1000));
-  const parts = [Math.floor(seconds/86400), Math.floor(seconds/3600)%24, Math.floor(seconds/60)%60, seconds%60];
+  if(show.open)return;
+  if(!selected&&autoZone()!==zone)syncZone();
+  const now=Date.now();
+  const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
+  const parts=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
   digits.forEach((el,i)=>{
-    const value = String(parts[i]).padStart(2,'0');
-    if(el.textContent!==value) el.textContent=value;
+    const value=String(parts[i]).padStart(2,'0');
+    if(el.textContent!==value)el.textContent=value;
   });
-  const heading = seconds ? 'New Year’s Countdown' : 'Happy New Year!';
-  if(title.textContent!==heading) title.textContent=heading;
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  document.querySelector('#zone').textContent = zone ? zone.replaceAll('_',' ').replaceAll('/', ' / ') : 'Local time';
-  tick = setTimeout(refresh,seconds ? 1000-now%1000 : 60000);
+  if(!seconds){celebrate();return}
+  if(!byId('returnYear').hidden && now>=returnDeadline)byId('returnYear').hidden=true;
+  tick=setTimeout(refresh,1000-now%1000);
 }
-refresh();
+byId('returnYear').onclick=()=>{syncZone();refresh()};
+function chooseZone(value){
+  selected=value;
+  try{localStorage.setItem('timers.zone',value)}catch{}
+  picker.close();
+  syncZone();refresh();
+}
+const fallback='Europe/Andorra Asia/Dubai Asia/Kabul America/Antigua America/Anguilla Europe/Tirane Asia/Yerevan Africa/Luanda Antarctica/McMurdo Antarctica/Casey Antarctica/Davis Antarctica/DumontDUrville Antarctica/Mawson Antarctica/Palmer Antarctica/Rothera Antarctica/Syowa Antarctica/Troll Antarctica/Vostok America/Argentina/Buenos_Aires America/Argentina/Cordoba America/Argentina/Salta America/Argentina/Jujuy America/Argentina/Tucuman America/Argentina/Catamarca America/Argentina/La_Rioja America/Argentina/San_Juan America/Argentina/Mendoza America/Argentina/San_Luis America/Argentina/Rio_Gallegos America/Argentina/Ushuaia Pacific/Pago_Pago Europe/Vienna Australia/Lord_Howe Antarctica/Macquarie Australia/Hobart Australia/Melbourne Australia/Sydney Australia/Broken_Hill Australia/Brisbane Australia/Lindeman Australia/Adelaide Australia/Darwin Australia/Perth Australia/Eucla America/Aruba Europe/Mariehamn Asia/Baku Europe/Sarajevo America/Barbados Asia/Dhaka Europe/Brussels Africa/Ouagadougou Europe/Sofia Asia/Bahrain Africa/Bujumbura Africa/Porto-Novo America/St_Barthelemy Atlantic/Bermuda Asia/Brunei America/La_Paz America/Kralendijk America/Noronha America/Belem America/Fortaleza America/Recife America/Araguaina America/Maceio America/Bahia America/Sao_Paulo America/Campo_Grande America/Cuiaba America/Santarem America/Porto_Velho America/Boa_Vista America/Manaus America/Eirunepe America/Rio_Branco America/Nassau Asia/Thimphu Africa/Gaborone Europe/Minsk America/Belize America/St_Johns America/Halifax America/Glace_Bay America/Moncton America/Goose_Bay America/Blanc-Sablon America/Toronto America/Iqaluit America/Atikokan America/Winnipeg America/Resolute America/Rankin_Inlet America/Regina America/Swift_Current America/Edmonton America/Cambridge_Bay America/Inuvik America/Vancouver America/Creston America/Dawson_Creek America/Fort_Nelson America/Whitehorse America/Dawson Indian/Cocos Africa/Kinshasa Africa/Lubumbashi Africa/Bangui Africa/Brazzaville Europe/Zurich Africa/Abidjan Pacific/Rarotonga America/Santiago America/Coyhaique America/Punta_Arenas Pacific/Easter Africa/Douala Asia/Shanghai Asia/Urumqi America/Bogota America/Costa_Rica America/Havana Atlantic/Cape_Verde America/Curacao Indian/Christmas Asia/Nicosia Asia/Famagusta Europe/Prague Europe/Berlin Europe/Busingen Africa/Djibouti Europe/Copenhagen America/Dominica America/Santo_Domingo Africa/Algiers America/Guayaquil Pacific/Galapagos Europe/Tallinn Africa/Cairo Africa/El_Aaiun Africa/Asmara Europe/Madrid Africa/Ceuta Atlantic/Canary Africa/Addis_Ababa Europe/Helsinki Pacific/Fiji Atlantic/Stanley Pacific/Chuuk Pacific/Pohnpei Pacific/Kosrae Atlantic/Faroe Europe/Paris Africa/Libreville Europe/London America/Grenada Asia/Tbilisi America/Cayenne Europe/Guernsey Africa/Accra Europe/Gibraltar America/Nuuk America/Danmarkshavn America/Scoresbysund America/Thule Africa/Banjul Africa/Conakry America/Guadeloupe Africa/Malabo Europe/Athens Atlantic/South_Georgia America/Guatemala Pacific/Guam Africa/Bissau America/Guyana Asia/Hong_Kong America/Tegucigalpa Europe/Zagreb America/Port-au-Prince Europe/Budapest Asia/Jakarta Asia/Pontianak Asia/Makassar Asia/Jayapura Europe/Dublin Asia/Jerusalem Europe/Isle_of_Man Asia/Kolkata Indian/Chagos Asia/Baghdad Asia/Tehran Atlantic/Reykjavik Europe/Rome Europe/Jersey America/Jamaica Asia/Amman Asia/Tokyo Africa/Nairobi Asia/Bishkek Asia/Phnom_Penh Pacific/Tarawa Pacific/Kanton Pacific/Kiritimati Indian/Comoro America/St_Kitts Asia/Pyongyang Asia/Seoul Asia/Kuwait America/Cayman Asia/Almaty Asia/Qyzylorda Asia/Qostanay Asia/Aqtobe Asia/Aqtau Asia/Atyrau Asia/Oral Asia/Vientiane Asia/Beirut America/St_Lucia Europe/Vaduz Asia/Colombo Africa/Monrovia Africa/Maseru Europe/Vilnius Europe/Luxembourg Europe/Riga Africa/Tripoli Africa/Casablanca Europe/Monaco Europe/Chisinau Europe/Podgorica America/Marigot Indian/Antananarivo Pacific/Majuro Pacific/Kwajalein Europe/Skopje Africa/Bamako Asia/Yangon Asia/Ulaanbaatar Asia/Hovd Asia/Macau Pacific/Saipan America/Martinique Africa/Nouakchott America/Montserrat Europe/Malta Indian/Mauritius Indian/Maldives Africa/Blantyre America/Mexico_City America/Cancun America/Merida America/Monterrey America/Matamoros America/Chihuahua America/Ciudad_Juarez America/Ojinaga America/Mazatlan America/Bahia_Banderas America/Hermosillo America/Tijuana Asia/Kuala_Lumpur Asia/Kuching Africa/Maputo Africa/Windhoek Pacific/Noumea Africa/Niamey Pacific/Norfolk Africa/Lagos America/Managua Europe/Amsterdam Europe/Oslo Asia/Kathmandu Pacific/Nauru Pacific/Niue Pacific/Auckland Pacific/Chatham Asia/Muscat America/Panama America/Lima Pacific/Tahiti Pacific/Marquesas Pacific/Gambier Pacific/Port_Moresby Pacific/Bougainville Asia/Manila Asia/Karachi Europe/Warsaw America/Miquelon Pacific/Pitcairn America/Puerto_Rico Asia/Gaza Asia/Hebron Europe/Lisbon Atlantic/Madeira Atlantic/Azores Pacific/Palau America/Asuncion Asia/Qatar Indian/Reunion Europe/Bucharest Europe/Belgrade Europe/Kaliningrad Europe/Moscow Europe/Simferopol Europe/Kirov Europe/Volgograd Europe/Astrakhan Europe/Saratov Europe/Ulyanovsk Europe/Samara Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Barnaul Asia/Tomsk Asia/Novokuznetsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Chita Asia/Yakutsk Asia/Khandyga Asia/Vladivostok Asia/Ust-Nera Asia/Magadan Asia/Sakhalin Asia/Srednekolymsk Asia/Kamchatka Asia/Anadyr Africa/Kigali Asia/Riyadh Pacific/Guadalcanal Indian/Mahe Africa/Khartoum Europe/Stockholm Asia/Singapore Atlantic/St_Helena Europe/Ljubljana Arctic/Longyearbyen Europe/Bratislava Africa/Freetown Europe/San_Marino Africa/Dakar Africa/Mogadishu America/Paramaribo Africa/Juba Africa/Sao_Tome America/El_Salvador America/Lower_Princes Asia/Damascus Africa/Mbabane America/Grand_Turk Africa/Ndjamena Indian/Kerguelen Africa/Lome Asia/Bangkok Asia/Dushanbe Pacific/Fakaofo Asia/Dili Asia/Ashgabat Africa/Tunis Pacific/Tongatapu Europe/Istanbul America/Port_of_Spain Pacific/Funafuti Asia/Taipei Africa/Dar_es_Salaam Europe/Kyiv Africa/Kampala Pacific/Midway Pacific/Wake America/New_York America/Detroit America/Kentucky/Louisville America/Kentucky/Monticello America/Indiana/Indianapolis America/Indiana/Vincennes America/Indiana/Winamac America/Indiana/Marengo America/Indiana/Petersburg America/Indiana/Vevay America/Chicago America/Indiana/Tell_City America/Indiana/Knox America/Menominee America/North_Dakota/Center America/North_Dakota/New_Salem America/North_Dakota/Beulah America/Denver America/Boise America/Phoenix America/Los_Angeles America/Anchorage America/Juneau America/Sitka America/Metlakatla America/Yakutat America/Nome America/Adak Pacific/Honolulu America/Montevideo Asia/Samarkand Asia/Tashkent Europe/Vatican America/St_Vincent America/Caracas America/Tortola America/St_Thomas Asia/Ho_Chi_Minh Pacific/Efate Pacific/Wallis Pacific/Apia Asia/Aden Indian/Mayotte Africa/Johannesburg Africa/Lusaka Africa/Harare';
+const places=[...new Set(['UTC',autoZone(),...(Intl.supportedValuesOf?.('timeZone')||fallback.split(' ')),...Array.from({length:27},(_,i)=>i===12?'UTC':'Etc/GMT'+(i<12?'+':'')+(12-i))])];
+const normalize=value=>value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[\\s_\\/]+/g,' ');
+function listZones(){
+  const list=byId('placeList'),query=normalize(search.value.trim());
+  list.replaceChildren();
+  const exact=search.value.trim().replaceAll(' ','_');
+  let matches=places.filter(z=>normalize(z).includes(query)||normalize(readable(z)).includes(query));
+  if(exact&&!matches.includes(exact)){
+    try{const id=new Intl.DateTimeFormat('en',{timeZone:exact}).resolvedOptions().timeZone;
+      if(!matches.includes(id))matches.unshift(id);
+    }catch{}
+  }
+  for(const z of matches){
+    const row=document.createElement('button');
+    row.type='button';
+    row.textContent=readable(z);
+    row.setAttribute('aria-pressed',String(selected===z));
+    row.onclick=()=>chooseZone(z);
+    list.append(row);
+  }
+  if(!matches.length)list.textContent='No match. Try a nearby city in the same time zone.';
+  list.scrollTop=0;
+}
+byId('chooseZone').onclick=()=>{
+  search.value='';
+  byId('deviceZone').textContent='Automatic · '+readable(autoZone());
+  listZones();picker.showModal();
+};
+search.oninput=listZones;
+search.onkeydown=e=>{if(e.key==='Enter')byId('placeList').querySelector('button')?.click()};
+byId('deviceZone').onclick=()=>chooseZone('');
+const colors=['#ffd36a','#53ffdb','#ff7296','#81bcff','#f2b0ff','#fff0b5'];
+let particles=[],nextLaunch=0,lastFrame=0;
+function fitShow(){
+  if(!show.open)return;
+  const d=Math.min(devicePixelRatio,1.5);
+  screenCanvas.width=innerWidth*d;
+  screenCanvas.height=innerHeight*d;
+  brush.setTransform(d,0,0,d,0,0);
+}
+function launch(initial=false){
+  const x=innerWidth*(.08+.84*Math.random()),y=innerHeight*(.09+.61*Math.random());
+  const color=colors[Math.floor(Math.random()*colors.length)];
+  if(initial)explode(x,y,color);
+  else particles.push({x:x+(Math.random()-.5)*100,y:innerHeight,tx:x,ty:y,color,rocket:true,life:.8});
+}
+function explode(x,y,color){
+  const radius=Math.min(360,Math.min(innerWidth,innerHeight)*.5)*(.65+Math.random()*.6);
+  for(let i=0;i<104;i++){
+    const angle=i*2.4,speed=radius*(.42+Math.random()*1.15);
+    particles.push({x,y,vx:speed*Math.cos(angle),vy:speed*Math.sin(angle),life:1+Math.random()*1.3,color:i%6?color:'#ffffda'});
+  }
+}
+function animate(ms){
+  const dt=Math.min(.05,(ms-lastFrame)/1000);
+  lastFrame=ms;
+  if(ms>=nextLaunch){launch();nextLaunch=ms+300+Math.random()*440}
+  brush.globalCompositeOperation='destination-out';
+  brush.fillStyle='rgba(0,0,0,'+(1-Math.exp(-dt*10))+')';
+  brush.fillRect(0,0,innerWidth,innerHeight);
+  brush.globalCompositeOperation='lighter';
+  brush.lineCap='round';
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i],x=p.x,y=p.y;
+    p.life-=dt;
+    if(p.life<=0){
+      particles.splice(i,1);
+      if(p.rocket)explode(p.tx,p.ty,p.color);
+      continue;
+    }
+    if(p.rocket){
+      const step=dt/(p.life+dt);
+      p.x+=(p.tx-p.x)*step;
+      p.y+=(p.ty-p.y)*step*(2-step);
+    }else{
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      const drag=Math.exp(-1.45*dt);
+      p.vx*=drag;p.vy=p.vy*drag+95*dt;
+    }
+    brush.globalAlpha=p.rocket?1:Math.min(1,p.life)*(.55+.45*Math.random());
+    brush.lineWidth=p.rocket?3:1.9;
+    brush.strokeStyle=p.color;
+    brush.beginPath();brush.moveTo(x,y);brush.lineTo(p.x,p.y);brush.stroke();
+  }
+  brush.globalAlpha=1;
+  frame=requestAnimationFrame(animate);
+}
+function celebrate(){
+  if(show.open)return;
+  clearTimeout(tick);
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  byId('celebrationYear').textContent=year;
+  show.showModal();fitShow();
+  lastFrame=performance.now();nextLaunch=lastFrame;
+  launch(true);launch(true);
+  frame=requestAnimationFrame(animate);
+}
+function endShow(){
+  if(!show.open)return;
+  cancelAnimationFrame(frame);
+  particles=[];
+  show.close();
+  screenCanvas.width=1;
+  const current=localParts(Date.now(),zone).year;
+  setYear(Math.max(current+1,year===current+1?year+1:year));
+  refresh();
+}
+show.onclick=endShow;
+show.oncancel=e=>{e.preventDefault();endShow()};
+byId('fanfare').onclick=celebrate;
+window.addEventListener('resize',fitShow);
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('pageshow',refresh);
-const expand = document.querySelector('#expand');
-expand.hidden = !document.fullscreenEnabled;
-expand.onclick = ()=>document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-document.addEventListener('fullscreenchange',()=>{
-  expand.setAttribute('aria-label', document.fullscreenElement?'Exit fullscreen':'Enter fullscreen');
-  expand.querySelector('path').setAttribute('d',document.fullscreenElement?'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6');
-});
+syncZone();
+refresh();
 
 // Draw sparkling trails once per viewport size.
-const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+const canvas = document.querySelector('body > canvas'), ctx = canvas.getContext('2d');
 function sky(){
   const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio);
   canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
