@@ -384,6 +384,15 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = normalizePath(url.pathname);
+    if (path === "/timers/manifest.webmanifest" || Object.hasOwn(timerIcons, path)) {
+      if (!["GET","HEAD"].includes(request.method)) return new Response(null,{status:405,headers:{Allow:"GET, HEAD"}});
+      const icon = timerIcons[path];
+      const body = icon ? Uint8Array.from(atob(icon), c => c.charCodeAt(0)) : JSON.stringify(timerManifest);
+      return new Response(request.method === "HEAD" ? null : body, {headers:{
+        "Content-Type":icon ? "image/png" : "application/manifest+json",
+        "Cache-Control":"public, max-age=3600"
+      }});
+    }
     if (path === "/timers" || path === "/timers/chess") {
       if (!["GET", "HEAD"].includes(request.method)) return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
       return new Response(request.method === "HEAD" ? null : (path === "/timers" ? timersHtml : chessHtml), {
@@ -477,6 +486,34 @@ export default {
   },
 };
 
+const timerManifest = {
+  "name": "Timers",
+  "short_name": "Timers",
+  "id": "/timers",
+  "start_url": "/timers",
+  "scope": "/timers",
+  "display": "standalone",
+  "background_color": "#010c18",
+  "theme_color": "#010c18",
+  "icons": [
+    {
+      "src": "/timers/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/timers/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+};
+const timerIcons = {
+  "/timers/icon-192.png": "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",
+  "/timers/icon-512.png": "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"
+};
 const timersHtml = `<!doctype html>
 <html lang="en">
 <head>
@@ -484,7 +521,12 @@ const timersHtml = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Year’s Countdown to 2027 | FaithCraft</title>
 <link rel="canonical" href="https://faithcraft.agency/timers">
-<link rel="icon" href="/faithcraft-logo.jpg">
+<link rel="manifest" href="/timers/manifest.webmanifest">
+<link rel="icon" href="/timers/icon-192.png">
+<link rel="apple-touch-icon" href="/timers/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Timers">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Timers">
 <meta name="theme-color" content="#010c18">
 <style>
 *{box-sizing:border-box}
@@ -496,6 +538,16 @@ a span{color:#efc477}
 button{font:600 16px Arial;color:#ffe2a8;background:#071828bf;border:1px solid #dcb77388;border-radius:50px;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 28px}
 #expand{cursor:pointer;width:44px;height:44px;padding:0;border-color:#ffffff42;color:white}
 #expand:hover{background:#245458}
+#install{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;height:44px;padding:0 20px;cursor:pointer;background:#f4ce87;color:#06192a}
+#install:hover{background:#ffdfa2}
+#installHelp{max-width:min(90vw,390px);padding:26px;border:1px solid #efc47788;border-radius:20px;background:#091e2e;color:#fffaf0}
+#installHelp::backdrop{background:#010c18bf}
+#installHelp h2{margin:0;color:#f4ce87}
+#installHelp p{display:block;margin:18px 0;line-height:1.55}
+#installHelp button{cursor:pointer;height:42px}
+@media(max-width:485px){header a{font-size:16px}#install{font-size:14px;padding:0 12px;gap:5px}}
+@media(max-width:350px){header a{font-size:14px}#install svg{display:none}}
+@media(display-mode:standalone){#install{display:none}}
 [hidden]{display:none}
 main{position:relative;min-height:100svh;padding:90px 0 48px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 h1{margin:0;color:#ffdc94;font-size:clamp(12px,1.45vw,21px);font-weight:500;letter-spacing:.28em;text-transform:uppercase}
@@ -517,6 +569,7 @@ p{font-size:14px;margin-top:48px}
 <body>
 <canvas aria-hidden="true"></canvas>
 <header><a href="/">Faith<span>Craft</span></a>
+<button id="install"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Install Timers</button>
 <button id="expand" aria-label="Enter fullscreen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></header>
 <main>
 <h1 aria-live="polite"><span>New Year’s Countdown</span><strong>2027</strong></h1>
@@ -530,7 +583,42 @@ p{font-size:14px;margin-top:48px}
 <button onclick="location.href='/timers/chess'" style="cursor:pointer"><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h15l-2-4c3-8-2-12-8-14L9 6 3 12l3 3 6-4c0 4-5 4-5 6zM7 17h11"/><circle cx="10" cy="8.5" r=".6"/></svg>Chess Timer</button>
 <noscript>Enable JavaScript to see your local countdown.</noscript>
 </main>
+<dialog id="installHelp" aria-labelledby="helpTitle">
+<h2 id="helpTitle">Install Timers</h2>
+<p id="steps"></p>
+<form method="dialog"><button>Close</button></form>
+</dialog>
 <script>
+const installButton=document.getElementById('install');
+const help=document.getElementById('installHelp');
+let installEvent;
+if(navigator.standalone)installButton.hidden=true;
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  installEvent=event;
+});
+window.addEventListener('appinstalled',()=>{
+  installEvent=null;
+  installButton.hidden=true;
+  help.close();
+});
+installButton.onclick=async()=>{
+  if(installEvent){
+    const event=installEvent;
+    installEvent=null;
+    try{await event.prompt();return}catch{}
+  }
+  const ua=navigator.userAgent;
+  const ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  document.getElementById('steps').textContent=ios
+    ? 'Open this page in Safari. Tap Share, then Add to Home Screen. Use the name Timers, turn on Open as Web App if shown, and tap Add.'
+    : /Android/.test(ua)
+    ? 'Open this page in Chrome. Tap ⋮, then Add to Home screen or Install app. Confirm Install or add a shortcut named Timers.'
+    : /Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Edg|Firefox/.test(ua)
+    ? 'In Safari, choose File → Add to Dock. Name the app Timers and select Add.'
+    : 'In Chrome or Edge, select the install icon in the address bar or look for Install Timers in the browser menu. If installation is unavailable, bookmark this page as Timers.';
+  help.showModal();
+};
 const digits = document.querySelectorAll('section span');
 const title = document.querySelector('h1 span');
 let tick;
@@ -606,6 +694,7 @@ const chessHtml = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Timer | FaithCraft</title>
+<link rel="manifest" href="/timers/manifest.webmanifest">
 <link rel="icon" href="/faithcraft-logo.jpg">
 <meta name="theme-color" content="#010c18">
 <style>
