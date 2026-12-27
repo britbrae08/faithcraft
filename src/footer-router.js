@@ -591,6 +591,14 @@ header nav{display:flex;gap:8px}
 #zone{border-bottom:1px dotted #89afae;padding:4px 0}
 main p{margin:clamp(8px,3vh,32px) 0 12px}
 #returnYear{color:#ffdb94;margin-bottom:10px}
+#shareDialog{width:min(92vw,400px);padding:24px;color:#fffaf0;background:#091e2e;border:1px solid #efc47788;border-radius:20px}
+#shareDialog::backdrop{background:#010c18bf}
+#shareTitle{margin:0;color:#ffdc94}
+#shareLink{width:100%;padding:12px;margin:18px 0;background:#102c40;border:1px solid #587689;color:white;border-radius:10px;font-size:16px}
+#shareDialog form{display:flex;gap:10px}
+#shareDialog button{flex:1;cursor:pointer;padding:0 8px}
+#copyTimers{background:#f4ce87;color:#06192a}
+#shareStatus:not(:empty){margin-top:14px}
 #yearDialog{width:min(92vw,400px);padding:24px;color:#fffaf0;background:#091e2e;border:1px solid #efc47788;border-radius:20px}
 #yearDialog::backdrop{background:#010c18bf}
 #yearDialog h2{color:#ffdc94;margin:0 0 18px;font-size:22px}
@@ -641,6 +649,12 @@ body:has(#show[open]){overflow:hidden}
 <a class="chessLink" href="/timers/chess"><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h15l-2-4c3-8-2-12-8-14L9 6 3 12l3 3 6-4c0 4-5 4-5 6zM7 17h11"/><circle cx="10" cy="8.5" r=".6"/></svg>Chess Timer</a>
 <noscript>Enable JavaScript to see your local countdown.</noscript>
 </main>
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+<h2 id="shareTitle">Share Timers</h2>
+<input id="shareLink" aria-label="Timers link" readonly value="https://faithcraft.agency/timers">
+<form method="dialog"><button type="button" id="copyTimers">Copy Link</button><button>Close</button></form>
+<div id="shareStatus" role="status"></div>
+</dialog>
 <dialog id="yearDialog" aria-labelledby="yearTitle">
 <form id="yearForm">
 <h2 id="yearTitle">Change countdown year</h2>
@@ -662,6 +676,7 @@ body:has(#show[open]){overflow:hidden}
 <dialog id="timerMenu" aria-label="Timers menu">
 <button id="changeYear" aria-haspopup="dialog" aria-controls="yearDialog">Change Year</button>
 <button id="fanfare">Fanfare</button>
+<button id="shareTimers">Share Timers</button>
 <button id="openTimerAbout" aria-haspopup="dialog" aria-controls="timerAbout">About</button>
 <form method="dialog"><button>Close</button></form>
 </dialog>
@@ -684,6 +699,33 @@ body:has(#show[open]){overflow:hidden}
 <script>
 const timerMenu=document.getElementById('timerMenu');
 document.getElementById('openMenu').onclick=()=>timerMenu.showModal();
+const shareDialog=document.getElementById('shareDialog');
+const shareLink=document.getElementById('shareLink');
+const shareStatus=document.getElementById('shareStatus');
+document.getElementById('shareTimers').onclick=async()=>{
+  timerMenu.close();
+  if(navigator.share){
+    try{
+      await navigator.share({title:'FaithCraft Timers',url:shareLink.value});
+      return;
+    }catch(error){
+      if(error.name==='AbortError')return;
+    }
+  }
+  shareStatus.textContent='';
+  shareDialog.showModal();
+};
+shareLink.onclick=()=>shareLink.select();
+document.getElementById('copyTimers').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(shareLink.value);
+    shareStatus.textContent='Link copied!';
+  }catch{
+    shareLink.focus();
+    shareLink.select();
+    shareStatus.textContent='Use Copy on the selected link.';
+  }
+};
 document.getElementById('openTimerAbout').onclick=()=>{
   timerMenu.close();
   document.getElementById('timerAbout').showModal();
