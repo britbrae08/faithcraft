@@ -384,6 +384,12 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = normalizePath(url.pathname);
+    if (path === "/timers") {
+      if (!["GET", "HEAD"].includes(request.method)) return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+      return new Response(request.method === "HEAD" ? null : timersHtml, {
+        headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff" }
+      });
+    }
     if (path === "/privacy") {
       if (!["GET", "HEAD"].includes(request.method)) return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
       const page = privacyHtml.replace('</head>', footerStyles + readableType + pageColorStyles(path) + '</head>').replace('</body>', sharedFooter() + '</body>');
@@ -470,3 +476,126 @@ export default {
     return new HTMLRewriter().on('a[href]', { element(element) { colorPageLink(element, path); } }).transform(withStickyNavigation(rewriter.transform(response)));
   },
 };
+
+const timersHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Year’s Countdown to 2027 | FaithCraft</title>
+<link rel="canonical" href="https://faithcraft.agency/timers">
+<link rel="icon" href="/faithcraft-logo.jpg">
+<meta name="theme-color" content="#010c18">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 110%,#11474b 0%,transparent 53%),linear-gradient(#010c18,#061c30);color:#fffaf0;font-family:Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+header{position:absolute;top:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:clamp(14px,3vw,36px) 4vw;z-index:1}
+a{color:inherit;text-decoration:none;font: bold 23px Georgia,serif;letter-spacing:-.04em}
+a span{color:#efc477}
+button{font:600 16px Arial;color:#ffe2a8;background:#071828bf;border:1px solid #dcb77388;border-radius:50px;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 28px}
+#expand{cursor:pointer;width:44px;height:44px;padding:0;border-color:#ffffff42;color:white}
+#expand:hover{background:#245458}
+[hidden]{display:none}
+main{position:relative;min-height:100svh;padding:90px 0 48px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1{margin:0;color:#ffdc94;font-size:clamp(12px,1.45vw,21px);font-weight:500;letter-spacing:.28em;text-transform:uppercase}
+strong{display:block;margin:.05em 0 .18em;font:normal min(17vw,23vh) / 1 Georgia,serif;letter-spacing:-.04em;padding-right:.04em;background:linear-gradient(#e2a342 6%,#fff2be 36%,#eab657 71%,#ffe4a1);background-clip:text;color:transparent;filter:drop-shadow(0 2px 22px #ffbb4926)}
+section{display:grid;grid-template-columns:repeat(4,1fr);width:min(94vw,1250px);font-size:min(13vw,18vh,174px);font-weight:600;line-height:1;text-shadow:0 6px 30px #010c18;font-variant-numeric:tabular-nums}
+section div{position:relative}
+section div+div:before{content:"";position:absolute;top:.34em;left:-.04em;border-radius:50%;width:.08em;height:.08em;background:#f2c578;box-shadow:0 .25em #f2c578}
+small{display:block;color:#f9d697;text-transform:uppercase;font-size:clamp(10px,1.15vw,17px);letter-spacing:.22em;font-weight:500;margin-top:1em}
+p{display:flex;align-items:center;gap:8px;color:#c1d8db;font-size:15px;margin:clamp(30px,6vh,64px) 0 26px}
+@media(max-width:650px){
+strong{font-size:32vw;margin:.12em 0 .32em}
+small{letter-spacing:.09em}
+h1{letter-spacing:.18em}
+p{font-size:14px;margin-top:48px}
+}
+@media(max-height:500px){main{padding:38px 0 12px}strong{font-size:21vh}p{margin:14px 0}header{padding:8px 3vw}button{height:40px}a{font-size:18px}}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<header><a href="/">Faith<span>Craft</span></a>
+<button id="expand" aria-label="Enter fullscreen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></header>
+<main>
+<h1 aria-live="polite"><span>New Year’s Countdown</span><strong>2027</strong></h1>
+<section role="timer" aria-label="Time until 2027">
+<div><span>00</span><small>Days</small></div>
+<div><span>00</span><small>Hours</small></div>
+<div><span>00</span><small>Minutes</small></div>
+<div><span>00</span><small>Seconds</small></div>
+</section>
+<p><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span id="zone"></span></p>
+<button disabled><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h15l-2-4c3-8-2-12-8-14L9 6 3 12l3 3 6-4c0 4-5 4-5 6zM7 17h11"/><circle cx="10" cy="8.5" r=".6"/></svg>Chess Timer</button>
+<noscript>Enable JavaScript to see your local countdown.</noscript>
+</main>
+<script>
+const digits = document.querySelectorAll('section span');
+const title = document.querySelector('h1 span');
+let tick;
+function refresh(){
+  clearTimeout(tick);
+  const now = Date.now();
+  const seconds = Math.max(0, Math.ceil((new Date(2027,0,1).getTime()-now)/1000));
+  const parts = [Math.floor(seconds/86400), Math.floor(seconds/3600)%24, Math.floor(seconds/60)%60, seconds%60];
+  digits.forEach((el,i)=>{
+    const value = String(parts[i]).padStart(2,'0');
+    if(el.textContent!==value) el.textContent=value;
+  });
+  const heading = seconds ? 'New Year’s Countdown' : 'Happy New Year!';
+  if(title.textContent!==heading) title.textContent=heading;
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  document.querySelector('#zone').textContent = zone ? zone.replaceAll('_',' ').replaceAll('/', ' / ') : 'Local time';
+  tick = setTimeout(refresh,seconds ? 1000-now%1000 : 60000);
+}
+refresh();
+document.addEventListener('visibilitychange',refresh);
+window.addEventListener('pageshow',refresh);
+const expand = document.querySelector('#expand');
+expand.hidden = !document.fullscreenEnabled;
+expand.onclick = ()=>document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener('fullscreenchange',()=>{
+  expand.setAttribute('aria-label', document.fullscreenElement?'Exit fullscreen':'Enter fullscreen');
+  expand.querySelector('path').setAttribute('d',document.fullscreenElement?'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6');
+});
+
+// Draw sparkling trails once per viewport size.
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+function sky(){
+  const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio);
+  canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
+  let seed=47;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  function spark(x,y,size,alpha){
+    ctx.globalAlpha=alpha;
+    ctx.beginPath();ctx.arc(x,y,size,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='#fff2c8';
+  for(let i=0;i<w*h/1650;i++) spark(random()*w,random()*h,random()*1.1,random()*.65);
+  function burst(x,y,r,color){
+    const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+    glow.addColorStop(0,color);glow.addColorStop(1,'transparent');
+    ctx.fillStyle=glow;ctx.globalAlpha=.18;ctx.fillRect(x-r,y-r,2*r,2*r);
+    for(let i=0;i<145;i++){
+      const a=i*2.4,len=r*(.26+.74*random()),dx=Math.cos(a)*len,dy=Math.sin(a)*len;
+      ctx.fillStyle=i%5?color:'#fff4cc';
+      const start=random()*.55;
+      for(let t=start;t<1;t+=.008+random()*.026){
+        spark(x+dx*t,y+dy*t+r*t*t*.19,.35+random()*.92,(1-t*.75)*random());
+      }
+      spark(x+dx,y+dy+r*.19,random()*1.65,.75);
+    }
+  }
+  const radius=Math.min(w*.17,h*.25);
+  const gold='#ffc563',teal='#50eddd';
+  burst(w*.125,h*.226,radius,gold);burst(w*.245,h*.12,radius*.43,teal);
+  burst(w*.9,h*.19,radius*1.12,teal);burst(w*.775,h*.25,radius*.54,gold);
+  burst(w*.035,h*.91,radius*1.15,teal);burst(w*.945,h*.89,radius,gold);
+}
+sky();
+window.addEventListener('resize',sky);
+</script>
+</body>
+</html>
+`;
