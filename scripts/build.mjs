@@ -304,3 +304,5 @@ await import('./bundle-faithwords.mjs');
 // FaithWords v82: permanent animated golden map-completion badges (c63b1091f4f9a858e9cf4f336dcaa4b62aa35f50).
 
 // FaithWords v83: next collection reward previews, rank/XP requirements and progress (d2e747c7e63b2acd1a72f526a1438323622dc604).
+
+// FaithWords v84: circular animated completion medallions inside the least occupied map corner (209374243e06535c9bd1d9e5d06221b3ba7275c8).
